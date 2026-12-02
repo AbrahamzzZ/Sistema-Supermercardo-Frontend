@@ -11,10 +11,14 @@
             <input
               matInput
               #searchInput
-              (keyup)="filtrarVenta(searchInput.value)"
+              (input)="filtrarVenta(searchInput.value)"
               placeholder="Ingrese un número de documento."
             />
-            <mat-icon matSuffix>search</mat-icon>
+            @if (buscando) {
+              <mat-spinner matSuffix diameter="20"></mat-spinner>
+            } @else {
+              <mat-icon matSuffix>search</mat-icon>
+            }
           </mat-form-field>
 
           @if (mensajeBusqueda) {
@@ -25,12 +29,23 @@
           }
         </div>
         <div class="venta__busqueda-actions">
-          <button mat-raised-button color="warn" (click)="limpiar()">
+          <button
+            mat-raised-button
+            color="warn"
+            type="button"
+            (click)="searchInput.value = ''; filtrarVenta(''); limpiar()"
+          >
             <mat-icon>cleaning_services</mat-icon>
             Limpiar
           </button>
 
-          <button mat-raised-button color="accent" (click)="descargarPDF()">
+          <button
+            mat-raised-button
+            color="accent"
+            type="button"
+            (click)="descargarPDF()"
+            [disabled]="!ventaCargada"
+          >
             <mat-icon>picture_as_pdf</mat-icon>
             Descargar PDF
           </button>
@@ -160,7 +175,7 @@
 
           <ng-container matColumnDef="descuento">
             <th mat-header-cell *matHeaderCellDef>Descuento</th>
-            <td mat-cell *matCellDef="let element">{{ element.descuento + '%' }}</td>
+            <td mat-cell *matCellDef="let element">{{ element.porcentaje_Descuento + '%' }}</td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="columnasTabla; sticky: true"></tr>
