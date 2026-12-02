@@ -1,11 +1,10 @@
-import { IDetalleVenta } from '../../detalle-venta';
-
 export interface IVentaRepuesta {
   id_Venta: number;
   id_Usuario: number;
   codigo_Usuario: string;
   nombre_Completo: string;
-  codigo_Sucursal: string;
+  id_Sucursal: number;
+  codigo: string;
   nombre_Sucursal: string;
   direccion_Sucursal: string;
   tipo_Documento: string;
@@ -19,6 +18,5 @@ export interface IVentaRepuesta {
   monto_Cambio: number;
   monto_Total: number;
   descuento: number;
-  detalleVenta: IDetalleVenta[];
   fecha_Venta: string;
 }

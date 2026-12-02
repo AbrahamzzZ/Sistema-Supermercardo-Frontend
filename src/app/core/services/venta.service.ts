@@ -19,7 +19,7 @@ export class VentaService {
   }
 
   obtenerDetalleVenta(id: number) {
-    return this.http.get<ApiResponse<IDetallesVenta>>(`${this.apiUrl}/detalles/${id}`);
+    return this.http.get<ApiResponse<IDetallesVenta[]>>(`${this.apiUrl}/detalles/${id}`);
   }
 
   registrar(venta: IVenta) {

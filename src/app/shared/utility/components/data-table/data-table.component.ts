@@ -71,8 +71,8 @@ export class DataTableComponent {
     return estado ? 'Activo' : 'Inactivo';
   }
 
-  getEstadoStock(stock: number): string {
-    return stock > 0 ? 'Agotado' : 'No Agotado';
+  getEstadoStock(agotado: boolean): string {
+    return agotado ? 'Agotado' : 'No Agotado';
   }
 
   getImageSource(element: unknown, key: string): string {

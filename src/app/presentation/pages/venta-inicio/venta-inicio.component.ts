@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
 import { IProducto } from '../../../core/interfaces/producto';
@@ -112,17 +113,31 @@ export class VentaInicioComponent implements OnInit {
     dialogRef.afterClosed().subscribe((result: IProducto) => {
       if (!result) return;
 
-      this.servicioProductoStock.completar(result).subscribe({
-        next: (producto) => {
+      // Al elegir un producto se consultan a la vez su stock y las ofertas vigentes,
+      // así el cajero siempre trabaja con lo último que configuró el administrador
+      forkJoin({
+        producto: this.servicioProductoStock.completar(result),
+        ofertas: this.actualizarOfertas()
+      }).subscribe({
+        next: ({ producto }) => {
+          const cambiosCarrito = this.recalcularDescuentosCarrito();
+
           this.productoSeleccionado = producto;
           this.producto.precioVenta = Number(producto.precio_Venta) || 0;
           this.ofertaAplicada = this.ofertaVigente(producto.id_Producto);
 
-          if (this.ofertaAplicada) {
+          const mensajeOferta = this.ofertaAplicada
+            ? `Oferta "${this.ofertaAplicada.nombre_Oferta}": ${this.ofertaAplicada.descuento}% de descuento en "${producto.nombre_Producto}".`
+            : '';
+
+          // El snackbar muestra un mensaje a la vez: si cambió el carrito, ese aviso manda
+          if (cambiosCarrito.length > 0) {
             this.mostrarMensaje(
-              `Oferta "${this.ofertaAplicada.nombre_Oferta}": ${this.ofertaAplicada.descuento}% de descuento en "${producto.nombre_Producto}".`,
-              'oferta'
+              `Se actualizaron ofertas de productos del carrito: ${cambiosCarrito.join(', ')}. ${mensajeOferta}`.trim(),
+              'aviso'
             );
+          } else if (mensajeOferta) {
+            this.mostrarMensaje(mensajeOferta, 'oferta');
           }
         },
         error: (err: IErrorHttp) => {
@@ -135,14 +150,44 @@ export class VentaInicioComponent implements OnInit {
   }
 
   cargarOfertas() {
-    this.ofertaServicio.lista().subscribe({
-      next: (resp) => {
+    this.actualizarOfertas().subscribe();
+  }
+
+  // Descarga las ofertas y recalcula "hoy" (la pantalla puede quedar abierta de un día para otro).
+  // Si la consulta falla se conservan las ofertas que ya se tenían.
+  private actualizarOfertas(): Observable<void> {
+    return this.ofertaServicio.lista().pipe(
+      map((resp) => {
         this.ofertas = resp.data ?? [];
-      },
-      error: () => {
-        this.ofertas = [];
+        this.hoy = fechaLocalHoy();
+      }),
+      catchError(() => of(undefined))
+    );
+  }
+
+  private recalcularDescuentosCarrito(): string[] {
+    const cambios: string[] = [];
+
+    for (const item of this.productosAgregados) {
+      const descuento = this.ofertaVigente(item.id)?.descuento ?? 0;
+      if (descuento !== item.descuento) {
+        cambios.push(`"${item.nombre}" ${item.descuento}% → ${descuento}%`);
+        item.descuento = descuento;
+        item.subtotal = this.calcularSubtotal(item.precioVenta, item.cantidad, descuento);
       }
-    });
+    }
+
+    if (cambios.length > 0) {
+      this.dataSource.data = [...this.productosAgregados];
+      this.calcularTotal();
+    }
+
+    return cambios;
+  }
+
+  private calcularSubtotal(precioVenta: number, cantidad: number, descuento: number): number {
+    const subtotal = precioVenta * cantidad;
+    return this.redondearDinero(subtotal - subtotal * (descuento / 100));
   }
 
   ofertaVigente(idProducto: number): IOfertaProducto | null {
@@ -195,24 +240,22 @@ export class VentaInicioComponent implements OnInit {
     const descuento = this.ofertaVigente(this.productoSeleccionado.id_Producto)?.descuento ?? 0;
 
     if (productoExistente) {
-      const nuevaCantidad = cantidadExistente + cantidad;
-      const subtotal = productoExistente.precioVenta * nuevaCantidad;
-
-      productoExistente.cantidad = nuevaCantidad;
-      productoExistente.subtotal = this.redondearDinero(
-        subtotal * (1 - productoExistente.descuento / 100)
+      productoExistente.cantidad = cantidadExistente + cantidad;
+      productoExistente.precioVenta = precioVenta;
+      productoExistente.descuento = descuento;
+      productoExistente.subtotal = this.calcularSubtotal(
+        precioVenta,
+        productoExistente.cantidad,
+        descuento
       );
     } else {
-      const subtotal = precioVenta * cantidad;
-      const montoDescuento = subtotal * (descuento / 100);
-
       this.productosAgregados.push({
         id: this.productoSeleccionado.id_Producto,
         nombre: this.productoSeleccionado.nombre_Producto,
         precioVenta,
         cantidad,
         descuento,
-        subtotal: this.redondearDinero(subtotal - montoDescuento)
+        subtotal: this.calcularSubtotal(precioVenta, cantidad, descuento)
       });
     }
 
@@ -317,6 +360,8 @@ export class VentaInicioComponent implements OnInit {
       }))
     };
 
+    const totalEnPantalla = this.totalConDescuento;
+
     this.registrando = true;
     this.servicioVenta.registrar(venta).subscribe({
       next: (response) => {
@@ -328,10 +373,18 @@ export class VentaInicioComponent implements OnInit {
         }
 
         const registrada = response.data;
-        this.mostrarMensaje(
-          `Venta registrada. Total cobrado: $${registrada.monto_Total.toFixed(2)} — Cambio: $${registrada.monto_Cambio.toFixed(2)}`,
-          'success'
-        );
+        const total = registrada.monto_Total.toFixed(2);
+        const cambio = registrada.monto_Cambio.toFixed(2);
+
+        // El servidor decide el total; si no coincide con la pantalla (cambió una oferta o un precio) se avisa con un mensaje que no se cierra solo, para que el cajero entregue el cambio correcto
+        if (Math.abs(registrada.monto_Total - totalEnPantalla) >= 0.01) {
+          this.mostrarMensaje(
+            `Atención: el total cobrado fue $${total} (en pantalla decía $${totalEnPantalla.toFixed(2)}) porque cambió una oferta o un precio. Cambio a entregar: $${cambio}.`,
+            'aviso'
+          );
+        } else {
+          this.mostrarMensaje(`Venta registrada. Total cobrado: $${total} — Cambio: $${cambio}`, 'success');
+        }
         this.dialog.open(DialogoNumeroDocumentoComponent, {
           width: '400px',
           data: { numeroDocumento: registrada.numero_Documento }
@@ -345,16 +398,18 @@ export class VentaInicioComponent implements OnInit {
     });
   }
 
-  mostrarMensaje(mensaje: string, tipo: 'success' | 'error' | 'oferta' = 'success') {
+  // 'aviso': información importante que se queda en pantalla hasta que el cajero la cierra
+  mostrarMensaje(mensaje: string, tipo: 'success' | 'error' | 'oferta' | 'aviso' = 'success') {
     const className =
       tipo === 'success'
         ? 'success-snackbar'
         : tipo === 'oferta'
           ? 'oferta-snackbar'
           : 'error-snackbar';
+    const duracion = { success: 3000, oferta: 3000, error: 6000, aviso: undefined }[tipo];
 
     this.snackBar.open(mensaje, 'Cerrar', {
-      duration: tipo === 'error' ? 6000 : 3000,
+      duration: duracion,
       horizontalPosition: 'end',
       verticalPosition: 'bottom',
       panelClass: [className]
