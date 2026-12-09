@@ -12,8 +12,12 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 export class ModalLogComponent {
   public data = inject<{ mensaje: string; id_Log: number | string }>(MAT_DIALOG_DATA);
 
-  copy() {
-    navigator.clipboard.writeText(JSON.stringify(this.data, null, 2));
+  async copy() {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(this.data, null, 2));
+    } catch (error) {
+      console.error('No se pudo copiar al portapapeles', error);
+    }
   }
 
   download() {
