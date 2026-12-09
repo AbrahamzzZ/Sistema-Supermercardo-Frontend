@@ -11,7 +11,7 @@ import { catchError, Observable, throwError, timeout, TimeoutError } from 'rxjs'
 import { CLAVES_STORAGE } from '../constants/storage.const';
 
 const TIEMPO_ESPERA_MS = 30000; // Tiempo máximo de espera de una petición antes de cancelarla.
-const ESTADOS_CON_MENSAJE_DEL_BACKEND = [400, 403, 404, 409, 422, 429];
+const ESTADOS_CON_MENSAJE_DEL_BACKEND: ReadonlySet<number> = new Set([400, 403, 404, 409, 422, 429]);
 
 export interface IErrorHttp {
   status: number;
@@ -56,7 +56,7 @@ export class ErrorInterceptor implements HttpInterceptor {
   private obtenerMensaje(error: HttpErrorResponse): string {
     const mensajeBackend: string | undefined = error.error?.message;
 
-    if (ESTADOS_CON_MENSAJE_DEL_BACKEND.includes(error.status) && mensajeBackend) {
+    if (ESTADOS_CON_MENSAJE_DEL_BACKEND.has(error.status) && mensajeBackend) {
       return mensajeBackend;
     }
 

@@ -314,7 +314,7 @@ export class VentaInicioComponent implements OnInit {
     }
 
     const pago = Number(this.pagaCon);
-    if (isNaN(pago)) {
+    if (Number.isNaN(pago)) {
       this.mostrarMensaje('Debe ingresar un número válido en "Paga con".', 'error');
     } else if (pago < 0) {
       this.mostrarMensaje('No se permiten valores negativos en "Paga con".', 'error');
@@ -398,21 +398,19 @@ export class VentaInicioComponent implements OnInit {
     });
   }
 
-  // 'aviso': información importante que se queda en pantalla hasta que el cajero la cierra
   mostrarMensaje(mensaje: string, tipo: 'success' | 'error' | 'oferta' | 'aviso' = 'success') {
-    const className =
-      tipo === 'success'
-        ? 'success-snackbar'
-        : tipo === 'oferta'
-          ? 'oferta-snackbar'
-          : 'error-snackbar';
-    const duracion = { success: 3000, oferta: 3000, error: 6000, aviso: undefined }[tipo];
+    const configuracion = {
+      success: { className: 'success-snackbar', duracion: 3000 },
+      oferta:  { className: 'oferta-snackbar',  duracion: 3000 },
+      error:   { className: 'error-snackbar',   duracion: 6000 },
+      aviso:   { className: 'error-snackbar',   duracion: undefined },
+    }[tipo];
 
     this.snackBar.open(mensaje, 'Cerrar', {
-      duration: duracion,
+      duration: configuracion.duracion,
       horizontalPosition: 'end',
       verticalPosition: 'bottom',
-      panelClass: [className]
+      panelClass: [configuracion.className]
     });
   }
 
