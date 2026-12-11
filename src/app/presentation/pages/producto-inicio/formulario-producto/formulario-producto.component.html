@@ -56,13 +56,30 @@
 
         <mat-form-field appearance="outline" class="form__field">
           <mat-label>País de origen: </mat-label>
+          @if (paisSeleccionado(); as pais) {
+            <img matPrefix class="form__flag" [src]="pais.imagenUrl" alt="" />
+          }
           <input
             id="pais_Origen"
             matInput
             type="text"
             [formField]="productoForm.paisOrigen"
-            aria-label="País_Origen"
+            [matAutocomplete]="autocompletePais"
+            placeholder="Escriba para buscar"
+            aria-label="País de origen"
           />
+          <mat-autocomplete #autocompletePais="matAutocomplete" autoActiveFirstOption>
+            @for (pais of paisesFiltrados(); track pais.codigo) {
+              <mat-option [value]="pais.nombre">
+                <img class="form__flag" [src]="pais.imagenUrl" alt="" loading="lazy" />
+                {{ pais.nombre }}
+              </mat-option>
+            } @empty {
+              @if (paises().length > 0) {
+                <mat-option disabled>No se encontraron países</mat-option>
+              }
+            }
+          </mat-autocomplete>
           @if (productoForm.paisOrigen().touched() && productoForm.paisOrigen().invalid()) {
             <mat-error class="form__error">{{
               productoForm.paisOrigen().errors()[0]?.message

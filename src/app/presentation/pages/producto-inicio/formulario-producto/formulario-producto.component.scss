@@ -41,6 +41,16 @@
       height: 110px;
     }
 
+    &__flag {
+      width: 22px;
+      height: 15px;
+      margin: 0 8px;
+      object-fit: cover;
+      vertical-align: middle;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    }
+
     &__error {
       font-size: 0.9rem;
       color: red;

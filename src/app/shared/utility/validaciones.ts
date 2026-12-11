@@ -1,5 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { SchemaPath, validate } from '@angular/forms/signals';
+import { IPais } from '../../core/interfaces/pais';
+import { Metodos } from './metodos';
 
 export class Validaciones {
   static soloLetrasSignal(path: SchemaPath<string>): void {
@@ -75,6 +77,19 @@ export class Validaciones {
             message: 'La fecha fin debe ser posterior a la fecha inicio.'
           }
         : null;
+    });
+  }
+
+  // El país debe ser uno del listado (sin importar mayúsculas ni tildes).
+  // Si el listado no se pudo cargar, no se bloquea el formulario: el backend vuelve a validar el formato.
+  static paisDeListaSignal(path: SchemaPath<string>, paises: () => readonly IPais[]): void {
+    validate(path, ({ value }) => {
+      const valor = Metodos.normalizarTexto(value());
+      const lista = paises();
+      if (!valor || lista.length === 0) return null;
+      return lista.some((pais) => Metodos.normalizarTexto(pais.nombre) === valor)
+        ? null
+        : { kind: 'paisInvalido', message: 'Seleccione un país de la lista.' };
     });
   }
 

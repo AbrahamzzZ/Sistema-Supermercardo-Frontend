@@ -11,7 +11,11 @@ import { catchError, Observable, throwError, timeout, TimeoutError } from 'rxjs'
 import { CLAVES_STORAGE } from '../constants/storage.const';
 
 const TIEMPO_ESPERA_MS = 30000; // Tiempo máximo de espera de una petición antes de cancelarla.
-const ESTADOS_CON_MENSAJE_DEL_BACKEND: ReadonlySet<number> = new Set([400, 403, 404, 409, 422, 429]);
+// 503: la API responde así cuando falla un servicio externo (p. ej. el listado de países) y envía un mensaje claro.
+// Si el 503 viene de un proxy sin cuerpo, se usa el mensaje genérico.
+const ESTADOS_CON_MENSAJE_DEL_BACKEND: ReadonlySet<number> = new Set([
+  400, 403, 404, 409, 422, 429, 503
+]);
 
 export interface IErrorHttp {
   status: number;

@@ -23,6 +23,11 @@ export class Metodos {
     });
   }
 
+  // Minúsculas y sin tildes, para comparar textos escritos por el usuario ("peru" = "Perú")
+  static normalizarTexto(valor: string | null | undefined): string {
+    return (valor ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+  }
+
   static generarCodigo(): string {
     const array = new Uint32Array(1);
     crypto.getRandomValues(array);
