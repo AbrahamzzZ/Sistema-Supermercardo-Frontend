@@ -73,7 +73,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="form__field">
-          <mat-label>Teléfono: </mat-label>
+          <mat-label>Teléfono (opcional): </mat-label>
           <input
             id="telefono"
             matInput
@@ -91,7 +91,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="form__field">
-          <mat-label>Correo Electrónico: </mat-label>
+          <mat-label>Correo Electrónico (opcional): </mat-label>
           <input
             id="correo_Electronico"
             matInput
@@ -105,6 +105,23 @@
           ) {
             <mat-error class="form__error">{{
               clienteForm.correo_Electronico().errors()[0]?.message
+            }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form__field">
+          <mat-label>Dirección (opcional): </mat-label>
+          <input
+            id="direccion"
+            matInput
+            type="text"
+            [formField]="clienteForm.direccion"
+            aria-label="Dirección"
+          />
+
+          @if (clienteForm.direccion().touched() && clienteForm.direccion().invalid()) {
+            <mat-error class="form__error">{{
+              clienteForm.direccion().errors()[0]?.message
             }}</mat-error>
           }
         </mat-form-field>
