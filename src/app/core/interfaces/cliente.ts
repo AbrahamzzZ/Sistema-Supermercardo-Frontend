@@ -4,7 +4,14 @@ export interface ICliente {
   nombres: string;
   apellidos: string;
   cedula: string;
-  telefono: string;
-  correo_Electronico: string;
+  telefono: string | null;
+  correo_Electronico: string | null;
+  direccion?: string | null;
   fechaCreacion?: string;
+}
+
+export const CEDULA_CONSUMIDOR_FINAL = '9999999999';
+
+export function esConsumidorFinal(cliente: Pick<ICliente, 'cedula'> | null | undefined): boolean {
+  return cliente?.cedula === CEDULA_CONSUMIDOR_FINAL;
 }
