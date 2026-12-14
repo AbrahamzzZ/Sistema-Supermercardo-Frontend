@@ -16,6 +16,7 @@ import { ChartConfiguration, ChartType } from 'chart.js';
 import { Observable } from 'rxjs';
 import jsPDF from 'jspdf';
 import { NegocioService } from '../../../../core/services/negocio.service';
+import { IErrorHttp } from '../../../../core/interceptor/error.interceptor';
 import { ApiResponse } from '../../../../core/setting/api/apiResponse';
 import { MaterialModule } from '../../../../shared/ui/material-module';
 
@@ -182,12 +183,15 @@ export class PanelEstadisticasComponent implements OnInit {
         this.valores.set(datos.map(estadistica.valor));
         this.cargando.set(false);
       },
-      error: (err) => {
-        console.error(err);
+      error: (err: IErrorHttp) => {
         this.etiquetas.set([]);
         this.valores.set([]);
         this.cargando.set(false);
-        this.mostrarMensaje('Error al cargar la estadística.');
+
+        if (err?.status === 404) return;
+
+        console.error(err);
+        this.mostrarMensaje(err?.message || 'Error al cargar la estadística.');
       }
     });
   }
