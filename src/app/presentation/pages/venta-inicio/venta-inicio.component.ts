@@ -8,7 +8,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { VentaService } from '../../../core/services/venta.service';
 import { ProductoStockService } from '../../../core/services/producto-stock.service';
 import { ModalClienteComponent } from '../../components/modal/modal-cliente/modal-cliente.component';
-import { ICliente } from '../../../core/interfaces/cliente';
+import { ICliente, esConsumidorFinal } from '../../../core/interfaces/cliente';
+import { ClienteService } from '../../../core/services/cliente.service';
 import { ModalProductoComponent } from '../../components/modal/modal-producto/modal-producto.component';
 import { OfertaService } from '../../../core/services/oferta.service';
 import { IOfertaProducto } from '../../../core/interfaces/Dto/ioferta-producto';
@@ -50,9 +51,12 @@ export class VentaInicioComponent implements OnInit {
   private readonly ofertaServicio = inject(OfertaService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly servicioProductoStock = inject(ProductoStockService);
+  private readonly servicioCliente = inject(ClienteService);
   public hoy = fechaLocalHoy();
   public tipoComprobante = 'Boleta';
   public clienteSeleccionado: ICliente | null = null;
+  // Cliente por defecto: la venta empieza a Consumidor final y vuelve a él al limpiar
+  private consumidorFinal: ICliente | null = null;
   public ofertaAplicada: IOfertaProducto | null = null;
   public productoSeleccionado: IProducto | null = null;
   public sucursalSelecionada: ISucursal | null = null;
@@ -79,6 +83,25 @@ export class VentaInicioComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarOfertas();
+    this.cargarConsumidorFinal();
+  }
+
+  private cargarConsumidorFinal() {
+    this.servicioCliente.consumidorFinal().subscribe({
+      next: (resp) => {
+        if (resp.isSuccess && resp.data) {
+          this.consumidorFinal = resp.data;
+          // Solo si el cajero todavía no eligió otro cliente
+          this.clienteSeleccionado ??= resp.data;
+        }
+      },
+      // Si no está disponible, el cajero elige el cliente desde el modal como antes
+      error: (err) => console.warn('No se pudo cargar el cliente Consumidor final.', err)
+    });
+  }
+
+  get esVentaAConsumidorFinal(): boolean {
+    return esConsumidorFinal(this.clienteSeleccionado);
   }
 
   abrirModalSucursal() {
@@ -416,7 +439,7 @@ export class VentaInicioComponent implements OnInit {
 
   limpiar() {
     this.sucursalSelecionada = null;
-    this.clienteSeleccionado = null;
+    this.clienteSeleccionado = this.consumidorFinal;
     this.ofertaAplicada = null;
     this.productoSeleccionado = null;
 
