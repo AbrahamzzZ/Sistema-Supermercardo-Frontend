@@ -8,24 +8,18 @@ import {
   computed
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ICliente } from '../../../../core/interfaces/cliente';
-import { Metodos } from '../../../../shared/utility/metodos';
 import { ClienteService } from '../../../../core/services/cliente.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable } from 'rxjs';
 import { CanComponentDeactive } from '../../../../core/guards/formulario-incompleto.guard';
 import { MaterialModule } from '../../../../shared/ui/material-module';
 import { ESPACIO_FIJO_ERRORES } from '../../../../shared/ui/form-field-options';
+import { form, FormField, submit } from '@angular/forms/signals';
 import {
-  email,
-  form,
-  FormField,
-  maxLength,
-  minLength,
-  required,
-  submit
-} from '@angular/forms/signals';
-import { Validaciones } from '../../../../shared/utility/validaciones';
+  clienteDesdeFormulario,
+  clienteFormVacio,
+  esquemaCliente
+} from '../../../../shared/utility/esquema-cliente';
 
 @Component({
   selector: 'app-formulario-cliente',
@@ -46,38 +40,12 @@ export class FormularioClienteComponent implements OnInit, CanComponentDeactive 
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
 
-  protected readonly clienteModel = signal({
-    codigo: Metodos.generarCodigo(),
-    nombres: '',
-    apellidos: '',
-    cedula: '',
-    telefono: '',
-    correo_Electronico: ''
-  });
+  protected readonly clienteModel = signal(clienteFormVacio());
 
   private valoresIniciales = this.clienteModel();
 
-  protected readonly clienteForm = form(this.clienteModel, (schema) => {
-    required(schema.nombres, { message: 'Ingrese un nombre.' });
-    minLength(schema.nombres, 3, { message: 'Nombres demasiado cortos.' });
-    maxLength(schema.nombres, 30, { message: 'Nombres demasiado largos.' });
-    required(schema.apellidos, { message: 'Ingrese sus apellidos.' });
-    minLength(schema.apellidos, 3, { message: 'Nombres demasiado cortos.' });
-    maxLength(schema.apellidos, 30, { message: 'Nombres demasiado largos.' });
-    required(schema.cedula, { message: 'Ingrese su cédula.' });
-    maxLength(schema.cedula, 10, { message: 'La cédula debe tener 10 dígitos.' });
-    required(schema.telefono, { message: 'Ingrese su teléfono.' });
-    maxLength(schema.telefono, 10, { message: 'El teléfono debe tener 10 dígitos.' });
-    required(schema.correo_Electronico, { message: 'Ingrese su correo electrónico.' });
-    maxLength(schema.correo_Electronico, 50, {
-      message: 'El correo electrónico es demasiado largo.'
-    });
-    email(schema.correo_Electronico, { message: 'Ingrese un correo valido' });
-    Validaciones.soloLetrasSignal(schema.nombres);
-    Validaciones.soloLetrasSignal(schema.apellidos);
-    Validaciones.soloNumerosSignal(schema.cedula, 10);
-    Validaciones.soloNumerosSignal(schema.telefono, 10);
-  });
+  // Mismas reglas que el registro rápido desde la venta (shared/utility/esquema-cliente.ts)
+  protected readonly clienteForm = form(this.clienteModel, esquemaCliente);
 
   private tieneCambioSinGuardar(): boolean {
     const actual = this.clienteModel();
@@ -87,7 +55,8 @@ export class FormularioClienteComponent implements OnInit, CanComponentDeactive 
       actual.apellidos !== inicial.apellidos ||
       actual.cedula !== inicial.cedula ||
       actual.telefono !== inicial.telefono ||
-      actual.correo_Electronico !== inicial.correo_Electronico
+      actual.correo_Electronico !== inicial.correo_Electronico ||
+      actual.direccion !== inicial.direccion
     );
   }
 
@@ -115,8 +84,9 @@ export class FormularioClienteComponent implements OnInit, CanComponentDeactive 
             nombres: resp.data.nombres,
             apellidos: resp.data.apellidos,
             cedula: resp.data.cedula,
-            telefono: resp.data.telefono,
-            correo_Electronico: resp.data.correo_Electronico
+            telefono: resp.data.telefono ?? '',
+            correo_Electronico: resp.data.correo_Electronico ?? '',
+            direccion: resp.data.direccion ?? ''
           });
           this.valoresIniciales = this.clienteModel();
         }
@@ -130,16 +100,7 @@ export class FormularioClienteComponent implements OnInit, CanComponentDeactive 
 
   async guardar() {
     await submit(this.clienteForm, async (form) => {
-      const valores = form().value();
-      const cliente: ICliente = {
-        id_Cliente: this.idCliente(),
-        codigo: valores.codigo,
-        nombres: valores.nombres.trim(),
-        apellidos: valores.apellidos.trim(),
-        cedula: valores.cedula.trim(),
-        telefono: valores.telefono.trim(),
-        correo_Electronico: valores.correo_Electronico.trim()
-      };
+      const cliente = clienteDesdeFormulario(form().value(), this.idCliente());
 
       const peticion = this.esEdicion()
         ? this.clienteServicio.editar(cliente)

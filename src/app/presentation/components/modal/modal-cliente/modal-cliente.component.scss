@@ -80,6 +80,57 @@ button[mat-button]:hover {
   margin-top: 16px;
 }
 
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sin-resultados {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background-color: var(--color-superficie-alt);
+}
+
+.sin-resultados span {
+  flex: 1;
+}
+
+.registro__ayuda {
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.registro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.registro__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .registro {
+    grid-template-columns: 1fr;
+  }
+
+  .acciones,
+  .sin-resultados {
+    flex-wrap: wrap;
+  }
+}
+
 .mat-icon {
   vertical-align: middle;
 }

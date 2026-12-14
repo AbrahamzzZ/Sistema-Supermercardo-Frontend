@@ -64,6 +64,7 @@ export class DetalleVentaComponent implements OnInit {
       codigoCliente: [''],
       cliente: [''],
       cedulaCliente: [''],
+      direccionCliente: [''],
       totalPagar: [''],
       pagaCon: [''],
       cambio: [''],
@@ -188,6 +189,7 @@ export class DetalleVentaComponent implements OnInit {
       codigoCliente: venta.codigo_Cliente,
       cliente: `${venta.nombres_Cliente} ${venta.apellidos_Cliente}`,
       cedulaCliente: venta.cedula_Cliente,
+      direccionCliente: venta.direccion_Cliente ?? '',
       totalPagar: venta.monto_Total,
       pagaCon: venta.monto_Pago,
       cambio: venta.monto_Cambio,
@@ -267,6 +269,15 @@ export class DetalleVentaComponent implements OnInit {
     doc.text(`Cliente: ${datos.cliente}`, 10, 84);
     doc.text(`Cédula: ${datos.cedulaCliente}`, 110, 84);
 
+    // La dirección es opcional: si el cliente la dio, va en una línea más y la tabla baja
+    let inicioTabla = 90;
+    if (datos.direccionCliente) {
+      doc.text(`Dirección cliente: ${datos.direccionCliente}`, 10, 90, {
+        maxWidth: pageWidth - 20
+      });
+      inicioTabla = 96;
+    }
+
     // Columnas de la tabla
     const columnas = [
       { header: 'Producto', dataKey: 'nombre' },
@@ -288,7 +299,7 @@ export class DetalleVentaComponent implements OnInit {
     autoTable(doc, {
       columns: columnas,
       body: filas,
-      startY: 90,
+      startY: inicioTabla,
       theme: 'grid',
       headStyles: { fillColor: [41, 128, 185], textColor: 255, fontSize: 10 },
       bodyStyles: { fontSize: 9 },

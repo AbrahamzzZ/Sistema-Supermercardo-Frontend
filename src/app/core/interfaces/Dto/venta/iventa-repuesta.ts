@@ -14,6 +14,7 @@ export interface IVentaRepuesta {
   nombres_Cliente: string;
   apellidos_Cliente: string;
   cedula_Cliente: string;
+  direccion_Cliente?: string | null;
   monto_Pago: number;
   monto_Cambio: number;
   monto_Total: number;

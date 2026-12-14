@@ -16,6 +16,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { CanComponentDeactive } from '../../../../core/guards/formulario-incompleto.guard';
 import { CategoriaService } from '../../../../core/services/categoria.service';
 import { ICategoria } from '../../../../core/interfaces/categoria';
+import { PaisService } from '../../../../core/services/pais.service';
+import { IPais } from '../../../../core/interfaces/pais';
 import { MaterialModule } from '../../../../shared/ui/material-module';
 import { ESPACIO_FIJO_ERRORES } from '../../../../shared/ui/form-field-options';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
@@ -39,6 +41,8 @@ export class FormularioProductoComponent implements OnInit, CanComponentDeactive
   private readonly productoServicio = inject(ProductoService);
   private readonly categoriaServicio = inject(CategoriaService);
   protected readonly categorias = signal<ICategoria[]>([]);
+  private readonly paisServicio = inject(PaisService);
+  protected readonly paises = signal<IPais[]>([]);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
 
@@ -60,13 +64,32 @@ export class FormularioProductoComponent implements OnInit, CanComponentDeactive
     minLength(schema.descripcion, 4, { message: 'Descripción demasiado corta.' });
     maxLength(schema.descripcion, 50, { message: 'Descripción demasiado larga.' });
     required(schema.categoria, { message: 'Debe seleccionar una categoría.' });
-    required(schema.paisOrigen, { message: 'Ingrese un país.' });
-    minLength(schema.paisOrigen, 3, { message: 'El país es demasiado corto.' });
-    maxLength(schema.paisOrigen, 30, { message: 'El país es demasiado largo.' });
+    required(schema.paisOrigen, { message: 'Seleccione un país.' });
+    maxLength(schema.paisOrigen, 70, { message: 'El país es demasiado largo.' });
     Validaciones.soloLetrasSignal(schema.nombre);
-    Validaciones.soloLetrasSignal(schema.paisOrigen);
+    Validaciones.paisDeListaSignal(schema.paisOrigen, this.paises);
     Validaciones.categoriaRequeridaSignal(schema.categoria);
   });
+
+  // Países que coinciden con lo escrito, sin importar mayúsculas ni tildes ("peru" encuentra "Perú")
+  protected readonly paisesFiltrados = computed(() => {
+    const texto = Metodos.normalizarTexto(this.productoModel().paisOrigen);
+    const paises = this.paises();
+    return texto
+      ? paises.filter((pais) => Metodos.normalizarTexto(pais.nombre).includes(texto))
+      : paises;
+  });
+
+  // País del listado que corresponde a lo escrito; se usa para mostrar su bandera en el campo
+  protected readonly paisSeleccionado = computed(() =>
+    this.buscarPais(this.productoModel().paisOrigen)
+  );
+
+  private buscarPais(nombre: string): IPais | undefined {
+    const texto = Metodos.normalizarTexto(nombre);
+    if (!texto) return undefined;
+    return this.paises().find((pais) => Metodos.normalizarTexto(pais.nombre) === texto);
+  }
 
   private tieneCambioSinGuardar(): boolean {
     const actual = this.productoModel();
@@ -103,6 +126,16 @@ export class FormularioProductoComponent implements OnInit, CanComponentDeactive
         console.error('Error al obtener las categorías:', err);
       }
     });
+
+    this.paisServicio.lista().subscribe({
+      next: (resp) => {
+        this.paises.set(resp.data ?? []);
+      },
+      error: (err) => {
+        this.mostrarMensaje(err?.message || 'Error al cargar los países.', 'error');
+        console.error('Error al obtener los países:', err);
+      }
+    });
   }
 
   private cargarProducto(): void {
@@ -136,7 +169,8 @@ export class FormularioProductoComponent implements OnInit, CanComponentDeactive
         nombre_Producto: valores.nombre.trim(),
         descripcion: valores.descripcion.trim(),
         id_Categoria: valores.categoria,
-        pais_Origen: valores.paisOrigen.trim(),
+        // Se guarda el nombre como viene en el listado, aunque se haya escrito sin tildes
+        pais_Origen: this.buscarPais(valores.paisOrigen)?.nombre ?? valores.paisOrigen.trim(),
         estado: valores.estado
       };
 

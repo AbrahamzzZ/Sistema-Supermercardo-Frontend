@@ -1,5 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { SchemaPath, validate } from '@angular/forms/signals';
+import { IPais } from '../../core/interfaces/pais';
+import { Metodos } from './metodos';
 
 export class Validaciones {
   static soloLetrasSignal(path: SchemaPath<string>): void {
@@ -11,8 +13,9 @@ export class Validaciones {
     });
   }
 
-  static soloNumerosSignal(path: SchemaPath<string>, cantidad = 10): void {
+  static soloNumerosSignal(path: SchemaPath<string>, cantidad = 10, opcional = false): void {
     validate(path, ({ value }) => {
+      if (opcional && !value().trim()) return null;
       const regex = new RegExp(String.raw`^\d{${cantidad}}$`);
       return regex.test(value())
         ? null
@@ -75,6 +78,17 @@ export class Validaciones {
             message: 'La fecha fin debe ser posterior a la fecha inicio.'
           }
         : null;
+    });
+  }
+
+  static paisDeListaSignal(path: SchemaPath<string>, paises: () => readonly IPais[]): void {
+    validate(path, ({ value }) => {
+      const valor = Metodos.normalizarTexto(value());
+      const lista = paises();
+      if (!valor || lista.length === 0) return null;
+      return lista.some((pais) => Metodos.normalizarTexto(pais.nombre) === valor)
+        ? null
+        : { kind: 'paisInvalido', message: 'Seleccione un país de la lista.' };
     });
   }
 
