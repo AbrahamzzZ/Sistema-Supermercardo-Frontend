@@ -92,9 +92,17 @@
           />
         </mat-form-field>
 
-        <button mat-raised-button color="primary" (click)="abrirModalClientes()">
-          <mat-icon>search</mat-icon>
-          Buscar
+        <!-- Por defecto es Consumidor final; se cambia si el cliente pide factura con sus datos -->
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="abrirModalClientes()"
+          [attr.title]="
+            esVentaAConsumidorFinal ? 'Seleccionar o registrar al cliente con sus datos' : null
+          "
+        >
+          <mat-icon>{{ esVentaAConsumidorFinal ? 'person_add' : 'search' }}</mat-icon>
+          {{ esVentaAConsumidorFinal ? 'Cambiar' : 'Buscar' }}
         </button>
       </div>
 
