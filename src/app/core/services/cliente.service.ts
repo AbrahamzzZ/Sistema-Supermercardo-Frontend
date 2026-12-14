@@ -38,6 +38,10 @@ export class ClienteService {
     return this.http.get<ApiResponse<ICliente>>(`${this.apiUrl}/${id}`);
   }
 
+  consumidorFinal() {
+    return this.http.get<ApiResponse<ICliente>>(`${this.apiUrl}/consumidor-final`);
+  }
+
   registrar(cliente: ICliente) {
     return this.http.post<ApiResponse<ICliente>>(this.apiUrl, cliente);
   }
