@@ -46,6 +46,11 @@
   min-width: 200px;
 }
 
+.venta-formulario__boton {
+  flex: 0 0 125px;
+  width: 125px;
+}
+
 .venta-formulario__acciones-grid {
   display: grid;
   grid-template-columns: 1fr 2fr;

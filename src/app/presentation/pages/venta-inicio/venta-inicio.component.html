@@ -28,7 +28,7 @@
           </mat-select>
         </mat-form-field>
 
-        <button mat-raised-button color="warn" (click)="limpiar()">
+        <button mat-raised-button color="warn" class="venta-formulario__boton" (click)="limpiar()">
           <mat-icon>cleaning_services</mat-icon>
           Limpiar
         </button>
@@ -58,7 +58,12 @@
           />
         </mat-form-field>
 
-        <button mat-raised-button color="primary" (click)="abrirModalSucursal()">
+        <button
+          mat-raised-button
+          color="primary"
+          class="venta-formulario__boton"
+          (click)="abrirModalSucursal()"
+        >
           <mat-icon>search</mat-icon>
           Buscar
         </button>
@@ -96,6 +101,7 @@
         <button
           mat-raised-button
           color="primary"
+          class="venta-formulario__boton"
           (click)="abrirModalClientes()"
           [attr.title]="
             esVentaAConsumidorFinal ? 'Seleccionar o registrar al cliente con sus datos' : null
@@ -132,6 +138,8 @@
           />
           <span matSuffix>% &nbsp;</span>
         </mat-form-field>
+        <!-- Ocupa el lugar del botón para que los campos queden alineados con las filas de arriba -->
+        <span class="venta-formulario__boton" aria-hidden="true"></span>
       </div>
 
       <!-- PRODUCTO -->
