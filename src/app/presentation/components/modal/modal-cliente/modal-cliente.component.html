@@ -1,31 +1,171 @@
-<h2>Seleccione un cliente</h2>
+@if (modo() === 'lista') {
+  <h2>Seleccione un cliente</h2>
 
-<mat-form-field appearance="outline" class="form__field__cliente">
-  <mat-label>Buscar cliente</mat-label>
-  <input
-    matInput
-    #inputBuscador
-    (keyup)="aplicarFiltro($event)"
-    placeholder="Ingrese nombre, apellido o cédula"
-  />
-  @if (filtro) {
-    <button mat-icon-button matSuffix (click)="limpiarFiltro(inputBuscador)">
-      <mat-icon>close</mat-icon>
+  <div class="acciones">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="!consumidorFinal"
+      (click)="seleccionarConsumidorFinal()"
+    >
+      <mat-icon>receipt_long</mat-icon>
+      Consumidor final
     </button>
+    <button mat-raised-button color="primary" type="button" (click)="abrirRegistro()">
+      <mat-icon>person_add</mat-icon>
+      Registrar cliente
+    </button>
+  </div>
+
+  <mat-form-field appearance="outline" class="form__field__cliente">
+    <mat-label>Buscar cliente</mat-label>
+    <input
+      matInput
+      #inputBuscador
+      (keyup)="aplicarFiltro($event)"
+      placeholder="Ingrese nombre, apellido o cédula"
+    />
+    @if (filtro) {
+      <button mat-icon-button matSuffix (click)="limpiarFiltro(inputBuscador)">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  @if (sinResultados) {
+    <div class="sin-resultados">
+      <mat-icon>person_search</mat-icon>
+      <span>No hay ningún cliente con «{{ filtro.trim() }}».</span>
+      <button mat-raised-button color="primary" type="button" (click)="abrirRegistro()">
+        Registrarlo ahora
+      </button>
+    </div>
   }
-</mat-form-field>
 
-<div class="clientes-scroll">
-  <app-data-table
-    [dataSource]="dataSource"
-    [columns]="columnas"
-    [totalRegistros]="dataSource.data.length"
-    [pageSize]="10"
-    mensajeSinDatos="No hay clientes activos que mostrar."
-    (seleccionar)="seleccionarCliente($event)"
-  ></app-data-table>
-</div>
+  <div class="clientes-scroll">
+    <app-data-table
+      [dataSource]="dataSource"
+      [columns]="columnas"
+      [totalRegistros]="dataSource.data.length"
+      [pageSize]="10"
+      mensajeSinDatos="No hay clientes activos que mostrar."
+      (seleccionar)="seleccionarCliente($event)"
+    ></app-data-table>
+  </div>
 
-<div class="boton-cerrar">
-  <button mat-button (click)="cerrar()">Cerrar</button>
-</div>
+  <div class="boton-cerrar">
+    <button mat-button (click)="cerrar()">Cerrar</button>
+  </div>
+} @else {
+  <h2>Registrar cliente</h2>
+  <p class="registro__ayuda">
+    Nombres, apellidos y cédula son obligatorios. Al guardar, el cliente queda seleccionado para
+    esta venta.
+  </p>
+
+  <form class="registro" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Cédula</mat-label>
+      <input
+        id="registroCedula"
+        matInput
+        type="text"
+        inputmode="numeric"
+        [formField]="clienteForm.cedula"
+        aria-label="Cédula"
+      />
+      @if (clienteForm.cedula().touched() && clienteForm.cedula().invalid()) {
+        <mat-error>{{ clienteForm.cedula().errors()[0]?.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombres</mat-label>
+      <input
+        id="registroNombres"
+        matInput
+        type="text"
+        [formField]="clienteForm.nombres"
+        aria-label="Nombres"
+      />
+      @if (clienteForm.nombres().touched() && clienteForm.nombres().invalid()) {
+        <mat-error>{{ clienteForm.nombres().errors()[0]?.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Apellidos</mat-label>
+      <input
+        id="registroApellidos"
+        matInput
+        type="text"
+        [formField]="clienteForm.apellidos"
+        aria-label="Apellidos"
+      />
+      @if (clienteForm.apellidos().touched() && clienteForm.apellidos().invalid()) {
+        <mat-error>{{ clienteForm.apellidos().errors()[0]?.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Correo electrónico (opcional)</mat-label>
+      <input
+        id="registroCorreo"
+        matInput
+        type="email"
+        [formField]="clienteForm.correo_Electronico"
+        aria-label="Correo electrónico"
+      />
+      @if (
+        clienteForm.correo_Electronico().touched() && clienteForm.correo_Electronico().invalid()
+      ) {
+        <mat-error>{{ clienteForm.correo_Electronico().errors()[0]?.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Teléfono (opcional)</mat-label>
+      <input
+        id="registroTelefono"
+        matInput
+        type="text"
+        inputmode="numeric"
+        [formField]="clienteForm.telefono"
+        aria-label="Teléfono"
+      />
+      @if (clienteForm.telefono().touched() && clienteForm.telefono().invalid()) {
+        <mat-error>{{ clienteForm.telefono().errors()[0]?.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Dirección (opcional)</mat-label>
+      <input
+        id="registroDireccion"
+        matInput
+        type="text"
+        [formField]="clienteForm.direccion"
+        aria-label="Dirección"
+      />
+      @if (clienteForm.direccion().touched() && clienteForm.direccion().invalid()) {
+        <mat-error>{{ clienteForm.direccion().errors()[0]?.message }}</mat-error>
+      }
+    </mat-form-field>
+  </form>
+
+  <div class="registro__acciones">
+    <button mat-button type="button" [disabled]="guardando()" (click)="cancelarRegistro()">
+      Volver a la lista
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      type="button"
+      [disabled]="guardando()"
+      (click)="guardarCliente()"
+    >
+      <mat-icon>save</mat-icon>
+      Guardar y seleccionar
+    </button>
+  </div>
+}
