@@ -13,8 +13,9 @@ export class Validaciones {
     });
   }
 
-  static soloNumerosSignal(path: SchemaPath<string>, cantidad = 10): void {
+  static soloNumerosSignal(path: SchemaPath<string>, cantidad = 10, opcional = false): void {
     validate(path, ({ value }) => {
+      if (opcional && !value().trim()) return null;
       const regex = new RegExp(String.raw`^\d{${cantidad}}$`);
       return regex.test(value())
         ? null
@@ -80,8 +81,6 @@ export class Validaciones {
     });
   }
 
-  // El país debe ser uno del listado (sin importar mayúsculas ni tildes).
-  // Si el listado no se pudo cargar, no se bloquea el formulario: el backend vuelve a validar el formato.
   static paisDeListaSignal(path: SchemaPath<string>, paises: () => readonly IPais[]): void {
     validate(path, ({ value }) => {
       const valor = Metodos.normalizarTexto(value());
