@@ -11,15 +11,7 @@ import { MaterialModule } from '../../../../shared/ui/material-module';
 import { GoogleMapsModule, MapInfoWindow, MapMarker } from '@angular/google-maps';
 import * as L from 'leaflet';
 import { CommonModule } from '@angular/common';
-
-// @ts-expect-error - Leaflet icon configuration
-delete L.Icon.Default.prototype._getIconUrl;
-
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'assets/images/marker-icon-2x.png',
-  iconUrl: 'assets/images/marker-icon.png',
-  shadowUrl: 'assets/images/marker-shadow.png'
-});
+import '../../../../shared/utility/mapas'; // configura los íconos de Leaflet
 
 @Component({
   selector: 'app-mapa-sucursal',
