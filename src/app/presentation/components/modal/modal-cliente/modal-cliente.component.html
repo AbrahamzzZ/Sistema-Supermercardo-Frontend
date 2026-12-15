@@ -2,6 +2,12 @@
   <h2>Seleccione un cliente</h2>
 
   <div class="acciones">
+    @if (sinResultados) {
+      <p class="sin-resultados" role="status">
+        <mat-icon>person_search</mat-icon>
+        <span>No hay ningún cliente con «{{ filtro.trim() }}». Puede registrarlo.</span>
+      </p>
+    }
     <button
       mat-stroked-button
       type="button"
@@ -32,16 +38,6 @@
     }
   </mat-form-field>
 
-  @if (sinResultados) {
-    <div class="sin-resultados">
-      <mat-icon>person_search</mat-icon>
-      <span>No hay ningún cliente con «{{ filtro.trim() }}».</span>
-      <button mat-raised-button color="primary" type="button" (click)="abrirRegistro()">
-        Registrarlo ahora
-      </button>
-    </div>
-  }
-
   <div class="clientes-scroll">
     <app-data-table
       [dataSource]="dataSource"
@@ -64,7 +60,7 @@
   </p>
 
   <form class="registro" novalidate>
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="registro__campo">
       <mat-label>Cédula</mat-label>
       <input
         id="registroCedula"
@@ -79,7 +75,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="registro__campo">
       <mat-label>Nombres</mat-label>
       <input
         id="registroNombres"
@@ -93,7 +89,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="registro__campo">
       <mat-label>Apellidos</mat-label>
       <input
         id="registroApellidos"
@@ -107,7 +103,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="registro__campo">
       <mat-label>Correo electrónico (opcional)</mat-label>
       <input
         id="registroCorreo"
@@ -123,7 +119,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="registro__campo">
       <mat-label>Teléfono (opcional)</mat-label>
       <input
         id="registroTelefono"
@@ -138,7 +134,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="registro__campo">
       <mat-label>Dirección (opcional)</mat-label>
       <input
         id="registroDireccion"

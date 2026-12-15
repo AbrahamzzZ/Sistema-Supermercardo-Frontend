@@ -35,10 +35,10 @@ export class ProductoStockService {
 
     return this.lista().pipe(
       map((resp) => {
-        const stocks = new Map((resp.data ?? []).map((s) => [s.idProducto, s]));
+        const stocks = new Map((resp.data ?? []).map((s) => [s.id_Producto, s]));
         return productos.map((p) => {
           const s = stocks.get(p.id_Producto);
-          return this.conValores(p, s?.stock, s?.precioCompra, s?.precioVenta);
+          return this.conValores(p, s?.stock, s?.precio_Compra, s?.precio_Venta);
         });
       })
     );
@@ -53,7 +53,12 @@ export class ProductoStockService {
 
     return this.obtener(producto.id_Producto).pipe(
       map((resp) =>
-        this.conValores(producto, resp.data?.stock, resp.data?.precioCompra, resp.data?.precioVenta)
+        this.conValores(
+          producto,
+          resp.data?.stock,
+          resp.data?.precio_Compra,
+          resp.data?.precio_Venta
+        )
       ),
       catchError((error: IErrorHttp) =>
         error?.status === 404 ? of(this.conValores(producto)) : throwError(() => error)

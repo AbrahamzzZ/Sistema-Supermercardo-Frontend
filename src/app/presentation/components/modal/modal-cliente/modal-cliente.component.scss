@@ -83,22 +83,19 @@ button[mat-button]:hover {
 .acciones {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 12px;
   margin-bottom: 12px;
 }
 
 .sin-resultados {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  border-radius: 8px;
-  background-color: var(--color-superficie-alt);
-}
-
-.sin-resultados span {
-  flex: 1;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-texto-secundario, #555);
 }
 
 .registro__ayuda {
@@ -113,6 +110,36 @@ button[mat-button]:hover {
   column-gap: 16px;
 }
 
+:host ::ng-deep .registro__campo {
+  width: 100%;
+
+  .mat-mdc-text-field-wrapper {
+    height: 35px !important;
+  }
+
+  .mat-mdc-form-field-flex {
+    margin-top: -11px;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    background: #ffffff;
+  }
+
+  .mdc-floating-label {
+    top: 50% !important;
+    margin-left: 0 !important;
+    transform: translateY(-50%) translateX(0) !important;
+    font-size: 14px !important;
+  }
+
+  .mdc-floating-label.mdc-floating-label--float-above {
+    top: 0 !important;
+    margin-left: 2px !important;
+    transform: translateY(-50%) scale(0.75) !important;
+    font-size: 12px !important;
+  }
+}
+
 .registro__acciones {
   display: flex;
   justify-content: flex-end;
@@ -125,9 +152,12 @@ button[mat-button]:hover {
     grid-template-columns: 1fr;
   }
 
-  .acciones,
-  .sin-resultados {
+  .acciones {
     flex-wrap: wrap;
+  }
+
+  .sin-resultados {
+    flex-basis: 100%;
   }
 }
 

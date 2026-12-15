@@ -174,6 +174,25 @@ app-footer {
   }
 }
 
+//Botón de ícono al final de un campo compacto (la X de limpiar de los buscadores). El botón
+//por defecto mide 48px, más que el campo de 35px, y se alineaba por la línea base del texto,
+//por eso quedaba más abajo. Se achica y se centra en todos los campos compactos y buscadores
+//de los modales (form__field, form__field__cliente, form__field__producto, etc.).
+[class*='form__field'] .mat-mdc-form-field-icon-suffix {
+  align-self: center;
+  padding: 0 4px 0 0;
+
+  .mat-mdc-icon-button.mat-mdc-button-base {
+    --mat-icon-button-state-layer-size: 32px;
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
 //Botón para subir archivos (foto, logo). Se usa sobre un <label for="..."> de un input file oculto.
 .boton-archivo {
   display: inline-flex;

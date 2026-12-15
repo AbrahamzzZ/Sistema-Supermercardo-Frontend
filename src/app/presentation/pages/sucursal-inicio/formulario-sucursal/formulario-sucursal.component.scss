@@ -41,6 +41,11 @@
       color: red;
     }
 
+    &__mapa {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
     &__action {
       display: grid;
       grid-template-columns: repeat(2, 2fr);

@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>Ubicación de la sucursal</h2>
+
+<mat-dialog-content class="ubicacion">
+  <div class="ubicacion__barra">
+    <p class="ubicacion__ayuda">
+      Haga clic en el mapa para marcar la sucursal. Puede arrastrar el marcador para ajustarlo.
+    </p>
+    <button mat-stroked-button type="button" [disabled]="ubicando()" (click)="usarMiUbicacion()">
+      <mat-icon>my_location</mat-icon>
+      {{ ubicando() ? 'Ubicando…' : 'Usar mi ubicación' }}
+    </button>
+  </div>
+
+  <div class="ubicacion__mapa">
+    @if (usarGoogle) {
+      <google-map
+        height="100%"
+        width="100%"
+        [center]="centro()"
+        [zoom]="zoom()"
+        [options]="opcionesGoogle"
+        (mapClick)="seleccionarGoogle($event)"
+      >
+        @if (seleccion(); as punto) {
+          <map-marker
+            [position]="punto"
+            [options]="opcionesMarcadorGoogle"
+            (mapDragend)="seleccionarGoogle($event)"
+          ></map-marker>
+        }
+      </google-map>
+    } @else {
+      <div #mapaLeaflet class="ubicacion__leaflet"></div>
+    }
+  </div>
+
+  <div class="ubicacion__pie">
+    <p class="ubicacion__coordenadas" aria-live="polite">
+      @if (seleccion(); as punto) {
+        <mat-icon>place</mat-icon>
+        Latitud <strong>{{ punto.lat }}</strong> · Longitud <strong>{{ punto.lng }}</strong>
+      } @else {
+        Todavía no ha marcado ningún punto.
+      }
+    </p>
+
+    <div class="ubicacion__acciones">
+      <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        [disabled]="!seleccion()"
+        (click)="confirmar()"
+      >
+        Confirmar ubicación
+      </button>
+    </div>
+  </div>
+</mat-dialog-content>

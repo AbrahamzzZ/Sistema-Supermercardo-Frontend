@@ -98,12 +98,14 @@ export class Validaciones {
     );
   }
 
-  static coordenadaValidaSignal(path: SchemaPath<string>, nombre: string): void {
+  static coordenadaValidaSignal(path: SchemaPath<string>, nombre: 'latitud' | 'longitud'): void {
+    // Latitud entre -90 y 90; longitud entre -180 y 180 (igual que el validador del backend)
+    const limite = nombre === 'latitud' ? 90 : 180;
     validate(path, ({ value }) => {
       const valor = value().trim();
       if (!valor) return null;
       const numero = Number.parseFloat(valor);
-      return Number.isNaN(numero) || numero < -180 || numero > 180
+      return Number.isNaN(numero) || numero < -limite || numero > limite
         ? { kind: 'coordenadaInvalida', message: `Ingrese una ${nombre} válida.` }
         : null;
     });
