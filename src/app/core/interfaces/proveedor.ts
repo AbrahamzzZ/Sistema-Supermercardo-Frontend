@@ -7,5 +7,5 @@ export interface IProveedor {
   telefono: string;
   correo_Electronico: string;
   estado: boolean;
-  fechaCreacion?: string;
+  fecha_Creacion?: string;
 }

@@ -1,6 +1,6 @@
 export interface IProductoStock {
-  idProducto: number;
+  id_Producto: number;
   stock: number;
-  precioCompra: number | null;
-  precioVenta: number | null;
+  precio_Compra: number | null;
+  precio_Venta: number | null;
 }

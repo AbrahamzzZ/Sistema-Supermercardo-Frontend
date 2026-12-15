@@ -7,7 +7,7 @@ export interface ICliente {
   telefono: string | null;
   correo_Electronico: string | null;
   direccion?: string | null;
-  fechaCreacion?: string;
+  fecha_Creacion?: string;
 }
 
 export const CEDULA_CONSUMIDOR_FINAL = '9999999999';
