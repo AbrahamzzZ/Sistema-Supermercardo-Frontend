@@ -1,0 +1,72 @@
+h2 {
+  text-align: center;
+  color: var(--color-primario);
+  font-weight: 600;
+}
+
+.ubicacion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__ayuda {
+    margin: 0;
+    font-size: 12px;
+  }
+
+  &__mapa {
+    height: min(60vh, 450px);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--color-borde);
+  }
+
+  &__leaflet {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__coordenadas {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 14px;
+
+    .mat-icon {
+      color: var(--color-primario);
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .ubicacion__barra,
+  .ubicacion__pie {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ubicacion__acciones {
+    justify-content: flex-end;
+  }
+}
