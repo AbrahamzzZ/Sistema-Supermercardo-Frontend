@@ -10,6 +10,7 @@ import {
 import { CanComponentDeactive } from '../../../../core/guards/formulario-incompleto.guard';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
 import { SucursalService } from '../../../../core/services/sucursal.service';
 import { Metodos } from '../../../../shared/utility/metodos';
 import { ISucursal } from '../../../../core/interfaces/sucursal';
@@ -20,6 +21,10 @@ import { MaterialModule } from '../../../../shared/ui/material-module';
 import { ESPACIO_FIJO_ERRORES } from '../../../../shared/ui/form-field-options';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
 import { Observable } from 'rxjs';
+import {
+  ModalUbicacionComponent,
+  Ubicacion
+} from '../../../components/modal/modal-ubicacion/modal-ubicacion.component';
 
 @Component({
   selector: 'app-formulario-sucursal',
@@ -39,6 +44,7 @@ export class FormularioSucursalComponent implements OnInit, CanComponentDeactive
   private readonly sucursalServicio = inject(SucursalService);
   private readonly negocioServicio = inject(NegocioService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   public negocio!: INegocio;
 
@@ -181,6 +187,27 @@ export class FormularioSucursalComponent implements OnInit, CanComponentDeactive
         },
         complete: () => this.guardando.set(false)
       });
+    });
+  }
+
+  seleccionarEnMapa(): void {
+    const { latitud, longitud } = this.sucursalModel();
+    const dialogRef = this.dialog.open<ModalUbicacionComponent, Partial<Ubicacion>, Ubicacion>(
+      ModalUbicacionComponent,
+      {
+        width: '800px',
+        maxWidth: '95vw',
+        data: { latitud: Number.parseFloat(latitud), longitud: Number.parseFloat(longitud) }
+      }
+    );
+
+    dialogRef.afterClosed().subscribe((ubicacion) => {
+      if (!ubicacion) return;
+      this.sucursalModel.update((m) => ({
+        ...m,
+        latitud: String(ubicacion.latitud),
+        longitud: String(ubicacion.longitud)
+      }));
     });
   }
 
