@@ -80,7 +80,7 @@ describe('ModalProductoComponent', () => {
     crearComponente();
     http.expectOne(`${environment.API.inventory}ProductoStock`).flush({
       isSuccess: true,
-      data: [{ idProducto: 1, stock: 15, precioCompra: 1, precioVenta: 1.5 }]
+      data: [{ id_Producto: 1, stock: 15, precio_Compra: 1, precio_Venta: 1.5 }]
     });
 
     // El producto 3 nunca se compró: no tiene registro en Inventory y queda en 0
