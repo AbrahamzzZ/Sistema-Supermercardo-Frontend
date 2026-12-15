@@ -36,7 +36,7 @@ export class TransportistaInicioComponent extends BaseListComponent<ITransportis
     { key: 'correo_Electronico', label: 'Correo Electrónico', type: 'text' },
     { key: 'foto', label: 'Foto', type: 'image' },
     { key: 'estado', label: 'Estado', type: 'status' },
-    { key: 'fechaCreacion', label: 'Fecha de Creación', type: 'date' },
+    { key: 'fecha_Creacion', label: 'Fecha de Creación', type: 'date' },
     { key: 'accion', label: 'Acción', type: 'actions' }
   ];
 
@@ -123,7 +123,7 @@ export class TransportistaInicioComponent extends BaseListComponent<ITransportis
       telefono: transportista.telefono,
       correo: transportista.correo_Electronico,
       estado: this.getEstado(transportista.estado),
-      fecha: Metodos.formatearFecha(transportista.fechaCreacion)
+      fecha: Metodos.formatearFecha(transportista.fecha_Creacion)
     }));
 
     if (!datos || datos.length === 0) {
