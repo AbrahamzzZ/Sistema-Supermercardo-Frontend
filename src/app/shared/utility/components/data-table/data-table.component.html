@@ -38,7 +38,7 @@
             }
 
             @case ('currency') {
-              $ {{ element[column.key] | number: '1.2-2' }}
+              $ {{ element[column.key] ?? 0 | number: '1.2-2' }}
             }
 
             @case ('stock') {
