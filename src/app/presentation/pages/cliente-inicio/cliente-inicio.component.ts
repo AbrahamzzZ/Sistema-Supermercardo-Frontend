@@ -35,7 +35,7 @@ export class ClienteInicioComponent extends BaseListComponent<ICliente> {
     { key: 'telefono', label: 'Teléfono', type: 'text' },
     { key: 'correo_Electronico', label: 'Correo Electrónico', type: 'text' },
     { key: 'direccion', label: 'Dirección', type: 'text' },
-    { key: 'fechaCreacion', label: 'Fecha de Registro', type: 'date' },
+    { key: 'fecha_Creacion', label: 'Fecha de Registro', type: 'date' },
     { key: 'accion', label: 'Acción', type: 'actions' }
   ];
 
@@ -117,7 +117,7 @@ export class ClienteInicioComponent extends BaseListComponent<ICliente> {
       Cedula: cliente.cedula,
       Telefono: cliente.telefono,
       'Correo Electronico': cliente.correo_Electronico,
-      'Fecha Creacion': Metodos.formatearFecha(cliente.fechaCreacion)
+      'Fecha Creacion': Metodos.formatearFecha(cliente.fecha_Creacion)
     }));
 
     if (!datos || datos.length === 0) {
