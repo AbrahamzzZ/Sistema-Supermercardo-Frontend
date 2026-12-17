@@ -1,40 +1,72 @@
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { of } from 'rxjs';
+import { signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { NegocioService } from '../../../../core/services/negocio.service';
 import { VentaService } from '../../../../core/services/venta.service';
-import { DetalleVentaComponent } from './detalle-venta.component';
+import { IVentaHistorial } from '../../../../core/interfaces/Dto/venta/iventa-historial';
+import { ParamsRangoFechas } from '../../../../core/setting/api/apiParamsRangoFechas';
+import { ModalComprobanteComponent } from '../../../components/modal/modal-comprobante/modal-comprobante.component';
 import { createPageFixture } from '../../../../shared/utility/test';
+import { DetalleVentaComponent } from './detalle-venta.component';
 
 describe('DetalleVentaComponent', () => {
   let fixture: Awaited<ReturnType<typeof createPageFixture<DetalleVentaComponent>>>;
-  let ventaService: {
-    obtener: ReturnType<typeof vi.fn>;
-    obtenerDetalleVenta: ReturnType<typeof vi.fn>;
-  };
+  let dialog: { open: ReturnType<typeof vi.fn> };
+  let listaPaginada: ReturnType<typeof vi.fn>;
+  const parametros = (): ParamsRangoFechas => listaPaginada.mock.calls[0][0]();
 
   beforeEach(async () => {
-    ventaService = {
-      obtener: vi.fn(() => of({ data: undefined })),
-      obtenerDetalleVenta: vi.fn(() => of({ data: [] }))
-    };
+    dialog = { open: vi.fn() };
+    listaPaginada = vi.fn(() => ({
+      hasValue: signal(true),
+      value: signal({ data: { items: [], totalCount: 0, pageNumber: 1, pageSize: 5 } }),
+      isLoading: signal(false),
+      error: signal(undefined),
+      reload: vi.fn()
+    }));
     fixture = await createPageFixture(DetalleVentaComponent, [
-      { provide: VentaService, useValue: ventaService },
-      {
-        provide: NegocioService,
-        useValue: { obtener: vi.fn(() => of({ data: { nombre: 'Tienda' } })) }
-      },
-      { provide: MatSnackBar, useValue: { open: vi.fn() } }
+      { provide: MatDialog, useValue: dialog },
+      { provide: VentaService, useValue: { listaPaginada } }
     ]);
     fixture.detectChanges();
   });
 
-  it('does not make a request for a blank document number', () => {
+  it('lists every receipt when no date range is chosen', () => {
+    expect(parametros()).toEqual({ pageNumber: 1, pageSize: 5, filtro: '', desde: '', hasta: '' });
+    expect(fixture.componentInstance.hayRango()).toBe(false);
+  });
+
+  it('sends the chosen range as yyyy-MM-dd and goes back to the first page', () => {
     const component = fixture.componentInstance;
+    component.pagina.set(3);
 
-    component.filtrarVenta('  ');
+    component.cambiarDesde(new Date(2026, 11, 1));
+    component.cambiarHasta(new Date(2026, 11, 15));
 
-    expect(component.mensajeBusqueda).toBe('');
-    expect(ventaService.obtener).not.toHaveBeenCalled();
+    expect(parametros().desde).toBe('2026-12-01');
+    expect(parametros().hasta).toBe('2026-12-15');
+    expect(component.pagina()).toBe(1);
+    expect(component.hayRango()).toBe(true);
+  });
+
+  it('clears the date range', () => {
+    const component = fixture.componentInstance;
+    component.cambiarDesde(new Date(2026, 11, 1));
+
+    component.limpiarFechas();
+
+    expect(parametros().desde).toBe('');
+    expect(component.hayRango()).toBe(false);
+  });
+
+  it('opens the detail of the clicked receipt in a dialog', () => {
+    fixture.componentInstance.ver({ numero_Documento: '00042' } as IVentaHistorial);
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      ModalComprobanteComponent,
+      expect.objectContaining({
+        data: { tipo: 'venta', numeroDocumento: '00042' },
+        maxWidth: '95vw'
+      })
+    );
   });
 });
