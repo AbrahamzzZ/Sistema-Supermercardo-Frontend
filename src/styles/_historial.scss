@@ -1,0 +1,87 @@
+// Filtros (texto + rango de fechas) y tabla de las pantallas de historial de comprobantes.
+// Se incluye en la raíz del scss del componente: @include historial.estilos;
+@mixin estilos {
+  .historial {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 2.3rem 0 2.3rem;
+
+    &__filtros {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    &__buscar {
+      flex: 1 1 320px;
+      min-width: 220px;
+    }
+
+    &__fechas {
+      flex: 0 0 300px;
+      width: 300px;
+    }
+  }
+
+  // Ambos campos con la misma altura y el contenido centrado; se anulan los estilos globales que otras pantallas filtran con ::ng-deep (margin-top negativo del flex del form-field)
+  :host ::ng-deep {
+    .historial__buscar,
+    .historial__fechas {
+      .mat-mdc-text-field-wrapper {
+        height: 44px !important;
+      }
+
+      .mat-mdc-form-field-flex {
+        margin-top: 0 !important;
+        height: 44px;
+        align-items: center;
+      }
+
+      .mat-mdc-form-field-infix {
+        min-height: 44px;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+      }
+
+      .mat-mdc-form-field-subscript-wrapper {
+        display: none;
+      }
+
+      .mdc-floating-label:not(.mdc-floating-label--float-above) {
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+      }
+
+      .mat-mdc-form-field-icon-suffix {
+        display: flex;
+        align-items: center;
+      }
+
+      .mat-mdc-form-field-icon-suffix .mat-mdc-icon-button {
+        --mat-icon-button-state-layer-size: 32px;
+        width: 32px;
+        height: 32px;
+        padding: 4px;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .historial {
+      padding: 12px 0 0 0;
+
+      &__filtros {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      &__buscar,
+      &__fechas {
+        flex: 1 1 auto;
+        width: 100%;
+      }
+    }
+  }
+}
