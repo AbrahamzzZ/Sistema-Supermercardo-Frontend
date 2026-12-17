@@ -1,5 +1,9 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { HttpClient, HttpContext, httpResource } from '@angular/common/http';
+import { inject, Injectable, Signal } from '@angular/core';
+import { OMITIR_LOADER } from '../interceptor/loader.interceptor';
+import { ApiPaginado } from '../setting/api/apiPaginado';
+import { construirParametrosRango, ParamsRangoFechas } from '../setting/api/apiParamsRangoFechas';
+import { ICompraHistorial } from '../interfaces/Dto/compra/icompra-historial';
 import { environment } from '../../../../environments/environment';
 import { ICompra } from '../interfaces/compra';
 import { ApiResponse } from '../setting/api/apiResponse';
@@ -15,6 +19,14 @@ export class CompraService {
 
   obtenerNuevoNumeroDocumento() {
     return this.http.get<{ numeroDocumento: string }>(`${this.apiUrl}/numero-documento`);
+  }
+
+  listaPaginada(params: Signal<ParamsRangoFechas>) {
+    return httpResource<ApiResponse<ApiPaginado<ICompraHistorial>>>(() => ({
+      url: `${this.apiUrl}/paginacion`,
+      params: construirParametrosRango(params()),
+      context: new HttpContext().set(OMITIR_LOADER, true)
+    }));
   }
 
   obtener(documento: string) {
