@@ -1,10 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ChangeDetectionStrategy
-} from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { TableColumn } from './table-column';
@@ -37,6 +31,8 @@ export class DataTableComponent {
   @Input() mensajeSinDatos = 'No hay datos que mostrar.';
 
   @Input() cargando = false;
+
+  @Input() filasClicables = false;
 
   @Output() editar = new EventEmitter<any>();
 
@@ -116,6 +112,12 @@ export class DataTableComponent {
 
   onVer(element: any): void {
     this.ver.emit(element);
+  }
+
+  onFila(element: unknown): void {
+    if (this.filasClicables && !this.mostrarSkeleton) {
+      this.ver.emit(element);
+    }
   }
 
   onSeleccionar(element: any): void {

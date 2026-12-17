@@ -26,6 +26,17 @@ $message-bg-color: var(--color-superficie-alt);
     border-radius: 50%;
   }
 
+  &__fila--clicable {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--color-primario-suave);
+      outline: none;
+    }
+  }
+
   &--actualizando {
     opacity: 0.5;
     pointer-events: none;
