@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { catchError, forkJoin, map, Observable, of } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
 import { IProducto } from '../../../core/interfaces/producto';
@@ -18,6 +18,7 @@ import { IVenta } from '../../../core/interfaces/venta';
 import { CurrencyPipe } from '@angular/common';
 import { DialogoNumeroDocumentoComponent } from '../../components/dialog/dialogo-numero-documento/dialogo-numero-documento.component';
 import { ModalSucursalComponent } from '../../components/modal/modal-sucursal/modal-sucursal.component';
+import { ModalOfertaComponent } from '../../components/modal/modal-oferta/modal-oferta.component';
 import { ISucursal } from '../../../core/interfaces/sucursal';
 import { MaterialModule } from '../../../shared/ui/material-module';
 import { IErrorHttp } from '../../../core/interceptor/error.interceptor';
@@ -58,6 +59,7 @@ export class VentaInicioComponent implements OnInit {
   // Cliente por defecto: la venta empieza a Consumidor final y vuelve a él al limpiar
   private consumidorFinal: ICliente | null = null;
   public ofertaAplicada: IOfertaProducto | null = null;
+  private ofertaSeleccionada: IOfertaProducto | null = null;
   public productoSeleccionado: IProducto | null = null;
   public sucursalSelecionada: ISucursal | null = null;
   public producto = { precioVenta: 0, cantidad: 0, subTotal: 0, descuento: 0 };
@@ -136,32 +138,15 @@ export class VentaInicioComponent implements OnInit {
     dialogRef.afterClosed().subscribe((result: IProducto) => {
       if (!result) return;
 
-      // Al elegir un producto se consultan a la vez su stock y las ofertas vigentes,
-      // así el cajero siempre trabaja con lo último que configuró el administrador
-      forkJoin({
-        producto: this.servicioProductoStock.completar(result),
-        ofertas: this.actualizarOfertas()
-      }).subscribe({
-        next: ({ producto }) => {
-          const cambiosCarrito = this.recalcularDescuentosCarrito();
+      this.servicioProductoStock.completar(result).subscribe({
+        next: (producto) => {
+          this.aplicarProductoYOferta(producto);
 
-          this.productoSeleccionado = producto;
-          this.producto.precioVenta = Number(producto.precio_Venta) || 0;
-          this.ofertaAplicada = this.ofertaVigente(producto.id_Producto);
-
-          const mensajeOferta = this.ofertaAplicada
-            ? `Oferta "${this.ofertaAplicada.nombre_Oferta}": ${this.ofertaAplicada.descuento}% de descuento en "${producto.nombre_Producto}".`
-            : '';
-
-          // El snackbar muestra un mensaje a la vez: si cambió el carrito, ese aviso manda
-          if (cambiosCarrito.length > 0) {
-            this.mostrarMensaje(
-              `Se actualizaron ofertas de productos del carrito: ${cambiosCarrito.join(', ')}. ${mensajeOferta}`.trim(),
-              'aviso'
-            );
-          } else if (mensajeOferta) {
-            this.mostrarMensaje(mensajeOferta, 'oferta');
-          }
+          // Actualiza las ofertas en segundo plano. El aviso anterior se muestra
+          // inmediatamente con la información ya cargada, sin esperar esta consulta.
+          this.actualizarOfertas().subscribe({
+            next: () => this.aplicarProductoYOferta(producto, false)
+          });
         },
         error: (err: IErrorHttp) => {
           this.productoSeleccionado = null;
@@ -170,6 +155,59 @@ export class VentaInicioComponent implements OnInit {
         }
       });
     });
+  }
+
+  abrirModalOfertas() {
+    const dialogRef = this.dialog.open(ModalOfertaComponent, {
+      width: '800px'
+    });
+
+    dialogRef.afterClosed().subscribe((result: IOfertaProducto) => {
+      if (!result) return;
+
+      if (
+        this.productoSeleccionado &&
+        result.id_Producto !== this.productoSeleccionado.id_Producto
+      ) {
+        this.mostrarMensaje(
+          `La oferta "${result.nombre_Oferta}" corresponde a otro producto.`,
+          'error'
+        );
+        return;
+      }
+
+      this.ofertaSeleccionada = result;
+      this.ofertaAplicada = result;
+      this.mostrarMensaje(`Hay una oferta para ${result.nombre_Producto}!`, 'oferta');
+    });
+  }
+
+  private aplicarProductoYOferta(producto: IProducto, mostrarAviso = true): void {
+    const ofertaAnterior = this.ofertaAplicada;
+    const cambiosCarrito = this.recalcularDescuentosCarrito();
+
+    this.productoSeleccionado = producto;
+    this.producto.precioVenta = Number(producto.precio_Venta) || 0;
+    const ofertaSeleccionada =
+      this.ofertaSeleccionada?.id_Producto === producto.id_Producto
+        ? this.ofertaSeleccionada
+        : null;
+    this.ofertaAplicada = ofertaSeleccionada ?? this.ofertaVigente(producto.id_Producto);
+
+    const ofertaCambio =
+      ofertaAnterior?.id_Oferta !== this.ofertaAplicada?.id_Oferta;
+    const mensajeOferta = this.ofertaAplicada
+      ? `Hay una oferta para ${producto.nombre_Producto}!`
+      : '';
+
+    if (cambiosCarrito.length > 0) {
+      this.mostrarMensaje(
+        `Se actualizaron ofertas de productos del carrito: ${cambiosCarrito.join(', ')}. ${mensajeOferta}`.trim(),
+        'aviso'
+      );
+    } else if (mensajeOferta && (mostrarAviso || ofertaCambio)) {
+      this.mostrarMensaje(mensajeOferta, 'oferta');
+    }
   }
 
   cargarOfertas() {
@@ -260,7 +298,10 @@ export class VentaInicioComponent implements OnInit {
     }
 
     const precioVenta = Number(this.productoSeleccionado.precio_Venta);
-    const descuento = this.ofertaVigente(this.productoSeleccionado.id_Producto)?.descuento ?? 0;
+    const descuento =
+      this.ofertaAplicada?.id_Producto === this.productoSeleccionado.id_Producto
+        ? this.ofertaAplicada.descuento
+        : (this.ofertaVigente(this.productoSeleccionado.id_Producto)?.descuento ?? 0);
 
     if (productoExistente) {
       productoExistente.cantidad = cantidadExistente + cantidad;
@@ -287,6 +328,7 @@ export class VentaInicioComponent implements OnInit {
     this.calcularTotal();
     this.productoSeleccionado = null;
     this.ofertaAplicada = null;
+    this.ofertaSeleccionada = null;
     this.producto.cantidad = 0;
     this.producto.precioVenta = 0;
   }
@@ -441,6 +483,7 @@ export class VentaInicioComponent implements OnInit {
     this.sucursalSelecionada = null;
     this.clienteSeleccionado = this.consumidorFinal;
     this.ofertaAplicada = null;
+    this.ofertaSeleccionada = null;
     this.productoSeleccionado = null;
 
     this.producto = {

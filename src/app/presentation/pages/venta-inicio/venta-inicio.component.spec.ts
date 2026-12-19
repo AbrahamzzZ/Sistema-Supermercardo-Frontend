@@ -4,6 +4,9 @@ import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OfertaService } from '../../../core/services/oferta.service';
+import { ProductoStockService } from '../../../core/services/producto-stock.service';
+import { IProducto } from '../../../core/interfaces/producto';
+import { IOfertaProducto } from '../../../core/interfaces/Dto/ioferta-producto';
 import { VentaService } from '../../../core/services/venta.service';
 import { VentaInicioComponent } from './venta-inicio.component';
 import { createPageFixture } from '../../../shared/utility/test';
@@ -14,6 +17,9 @@ describe('VentaInicioComponent', () => {
   let dialog: { open: ReturnType<typeof vi.fn> };
   let ventaService: {
     registrar: ReturnType<typeof vi.fn>;
+  };
+  let productoStockService: {
+    completar: ReturnType<typeof vi.fn>;
   };
 
   const oferta = (
@@ -54,6 +60,9 @@ describe('VentaInicioComponent', () => {
         })
       )
     };
+    productoStockService = {
+      completar: vi.fn((producto: IProducto) => of({ ...producto, stock: 5 }))
+    };
     const ofertas = [
       oferta(4, 10, '2000-01-01', '2999-12-31'), // vigente para el producto 4
       oferta(4, 50, '2000-01-01', '2000-01-31'), // vencida: no se aplica
@@ -63,6 +72,7 @@ describe('VentaInicioComponent', () => {
     fixture = await createPageFixture(VentaInicioComponent, [
       { provide: VentaService, useValue: ventaService },
       { provide: OfertaService, useValue: { lista: vi.fn(() => of({ data: ofertas })) } },
+      { provide: ProductoStockService, useValue: productoStockService },
       { provide: MatSnackBar, useValue: snackBar },
       { provide: Router, useValue: { navigate: vi.fn() } },
       { provide: MatDialog, useValue: dialog }
@@ -92,6 +102,54 @@ describe('VentaInicioComponent', () => {
     ]);
     expect(component.calcularTotal()).toBe(18);
     expect(component.montoDescuento).toBe(2);
+  });
+
+  it('shows the offer notification when a product with an active offer is selected', () => {
+    const producto = {
+      id_Producto: 4,
+      nombre_Producto: 'Café',
+      precio_Venta: 10,
+      stock: 5
+    };
+    dialog.open.mockReturnValue({
+      afterClosed: () => of(producto)
+    });
+
+    fixture.componentInstance.abrirModalProductos();
+
+    expect(snackBar.open).toHaveBeenCalledWith(
+      'Hay una oferta para Café!',
+      'Cerrar',
+      expect.objectContaining({ panelClass: ['oferta-snackbar'] })
+    );
+  });
+
+  it('allows selecting an offer from the offer modal and shows its notification', () => {
+    const ofertaSeleccionada: IOfertaProducto = {
+      id_Oferta: 10,
+      codigo: 'OF10',
+      nombre_Oferta: 'Oferta Café',
+      id_Producto: 4,
+      nombre_Producto: 'Café',
+      descripcion: '',
+      fecha_Inicio: '2000-01-01',
+      fecha_Fin: '2999-12-31',
+      descuento: 15,
+      estado: true,
+      fecha_Creacion: '2026-01-01'
+    };
+    dialog.open.mockReturnValue({
+      afterClosed: () => of(ofertaSeleccionada)
+    });
+
+    fixture.componentInstance.abrirModalOfertas();
+
+    expect(fixture.componentInstance.ofertaAplicada).toEqual(ofertaSeleccionada);
+    expect(snackBar.open).toHaveBeenCalledWith(
+      'Hay una oferta para Café!',
+      'Cerrar',
+      expect.objectContaining({ panelClass: ['oferta-snackbar'] })
+    );
   });
 
   it('rejects quantities that exceed available stock', () => {
