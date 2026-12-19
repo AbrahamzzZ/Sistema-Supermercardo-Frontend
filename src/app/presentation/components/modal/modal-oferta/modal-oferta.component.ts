@@ -1,7 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
-import { IOferta } from '../../../../core/interfaces/oferta';
 import { OfertaService } from '../../../../core/services/oferta.service';
 import { IOfertaProducto } from '../../../../core/interfaces/Dto/ioferta-producto';
 import { MaterialModule } from '../../../../shared/ui/material-module';
@@ -62,7 +61,7 @@ export class ModalOfertaComponent {
     this.dataSource.filter = '';
   }
 
-  seleccionarOferta(oferta: IOferta) {
+  seleccionarOferta(oferta: IOfertaProducto) {
     this.dialogRef.close(oferta);
   }
 
