@@ -1,5 +1,9 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { HttpClient, HttpContext, httpResource } from '@angular/common/http';
+import { inject, Injectable, Signal } from '@angular/core';
+import { OMITIR_LOADER } from '../interceptor/loader.interceptor';
+import { ApiPaginado } from '../setting/api/apiPaginado';
+import { construirParametrosRango, ParamsRangoFechas } from '../setting/api/apiParamsRangoFechas';
+import { IVentaHistorial } from '../interfaces/Dto/venta/iventa-historial';
 import { environment } from '../../../../environments/environment';
 import { IVenta } from '../interfaces/venta';
 import { ApiResponse } from '../setting/api/apiResponse';
@@ -13,6 +17,14 @@ import { IVentaRegistrada } from '../interfaces/Dto/venta/iventa-registrada';
 export class VentaService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl: string = environment.API.order + 'Venta';
+
+  listaPaginada(params: Signal<ParamsRangoFechas>) {
+    return httpResource<ApiResponse<ApiPaginado<IVentaHistorial>>>(() => ({
+      url: `${this.apiUrl}/paginacion`,
+      params: construirParametrosRango(params()),
+      context: new HttpContext().set(OMITIR_LOADER, true)
+    }));
+  }
 
   obtener(documento: string) {
     return this.http.get<ApiResponse<IVentaRepuesta>>(`${this.apiUrl}/${documento}`);
