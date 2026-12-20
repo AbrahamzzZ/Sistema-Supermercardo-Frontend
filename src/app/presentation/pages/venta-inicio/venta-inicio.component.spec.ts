@@ -114,6 +114,7 @@ describe('VentaInicioComponent', () => {
     dialog.open.mockReturnValue({
       afterClosed: () => of(producto)
     });
+    fixture.componentInstance.sucursalSelecionada = { id_Sucursal: 5 } as never;
 
     fixture.componentInstance.abrirModalProductos();
 
