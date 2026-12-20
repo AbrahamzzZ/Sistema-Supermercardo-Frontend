@@ -1,0 +1,147 @@
+<div class="comprobante">
+  <header class="comprobante__encabezado">
+    <div class="comprobante__titulo">
+      <span class="comprobante__icono" aria-hidden="true"
+        ><mat-icon>{{ config.icono }}</mat-icon></span
+      >
+      <div>
+        <h2 class="comprobante__nombre">{{ config.nombre }} N° {{ numeroDocumento }}</h2>
+        @if (vista(); as v) {
+          <div class="comprobante__meta">
+            @if (v.tipoDocumento) {
+              <span class="comprobante__chip">{{ v.tipoDocumento }}</span>
+            }
+            <span>{{ v.fecha }}</span>
+          </div>
+        }
+      </div>
+    </div>
+    <button mat-icon-button mat-dialog-close aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <div class="comprobante__estado" role="status">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>Cargando el detalle de la {{ config.nombre.toLowerCase() }}…</span>
+      </div>
+    }
+
+    @case ('error') {
+      <div class="comprobante__estado" role="alert">
+        <mat-icon color="warn">error_outline</mat-icon>
+        <span>{{ mensajeError() }}</span>
+        <button mat-stroked-button type="button" (click)="cargar()">
+          <mat-icon>refresh</mat-icon> Reintentar
+        </button>
+      </div>
+    }
+
+    @case ('listo') {
+      @if (vista(); as v) {
+        <div class="comprobante__cuerpo">
+          <div class="comprobante__tarjetas">
+            @for (tarjeta of v.tarjetas; track tarjeta.titulo) {
+              <section class="comprobante__tarjeta">
+                <h3 class="comprobante__tarjeta-titulo">
+                  <mat-icon>{{ tarjeta.icono }}</mat-icon> {{ tarjeta.titulo }}
+                </h3>
+                <p class="comprobante__tarjeta-principal">{{ tarjeta.principal || '—' }}</p>
+                @for (dato of tarjeta.datos; track $index) {
+                  <p class="comprobante__tarjeta-dato">{{ dato }}</p>
+                }
+              </section>
+            }
+          </div>
+
+          <section>
+            <h3 class="comprobante__seccion-titulo">
+              Productos ({{ v.unidades }} {{ v.unidades === 1 ? 'unidad' : 'unidades' }})
+            </h3>
+
+            @if (avisoDetalle()) {
+              <div class="comprobante__aviso" role="alert">
+                <mat-icon>warning_amber</mat-icon> {{ avisoDetalle() }}
+              </div>
+            } @else {
+              <div class="comprobante__tabla-contenedor">
+                <table class="comprobante__tabla">
+                  <thead>
+                    <tr>
+                      @for (col of v.columnas; track col.clave; let primera = $first) {
+                        <th scope="col" [class.comprobante__num]="!primera">{{ col.etiqueta }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (fila of v.filas; track $index) {
+                      <tr>
+                        @for (col of v.columnas; track col.clave; let primera = $first) {
+                          <td [class.comprobante__num]="!primera">
+                            @switch (col.formato) {
+                              @case ('dinero') {
+                                {{ fila[col.clave] ?? 0 | currency: 'USD' }}
+                              }
+                              @case ('porcentaje') {
+                                @if (fila[col.clave]) {
+                                  <span class="comprobante__descuento"
+                                    >-{{ fila[col.clave] }}%</span
+                                  >
+                                } @else {
+                                  —
+                                }
+                              }
+                              @default {
+                                {{ fila[col.clave] }}
+                              }
+                            }
+                          </td>
+                        }
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td [attr.colspan]="v.columnas.length">{{ config.sinProductos }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+
+          <section class="comprobante__totales" aria-label="Totales">
+            @for (total of v.totales; track total.etiqueta) {
+              <div
+                class="comprobante__total-fila"
+                [class.comprobante__total-fila--principal]="total.principal"
+              >
+                <span>{{ total.etiqueta }}</span>
+                @if (total.esDescuento) {
+                  <span class="comprobante__descuento">-{{ total.valor | currency: 'USD' }}</span>
+                } @else {
+                  <span>{{ total.valor | currency: 'USD' }}</span>
+                }
+              </div>
+            }
+          </section>
+        </div>
+      }
+    }
+  }
+
+  <footer class="comprobante__pie">
+    <button mat-stroked-button type="button" mat-dialog-close>Cerrar</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="descargarPDF()"
+      [disabled]="estado() !== 'listo' || generandoPdf()"
+    >
+      <mat-icon>picture_as_pdf</mat-icon>
+      {{ generandoPdf() ? 'Generando…' : 'Descargar PDF' }}
+    </button>
+  </footer>
+</div>

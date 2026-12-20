@@ -138,8 +138,15 @@
           />
           <span matSuffix>% &nbsp;</span>
         </mat-form-field>
-        <!-- Ocupa el lugar del botón para que los campos queden alineados con las filas de arriba -->
-        <span class="venta-formulario__boton" aria-hidden="true"></span>
+        <button
+          mat-raised-button
+          color="primary"
+          class="venta-formulario__boton"
+          (click)="abrirModalOfertas()"
+        >
+          <mat-icon>search</mat-icon>
+          Buscar
+        </button>
       </div>
 
       <!-- PRODUCTO -->

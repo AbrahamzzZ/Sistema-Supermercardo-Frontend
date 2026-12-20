@@ -62,7 +62,11 @@
             }
 
             @case ('view') {
-              <button mat-icon-button (click)="onVer(element)" aria-label="Ver detalle">
+              <button
+                mat-icon-button
+                (click)="$event.stopPropagation(); onVer(element)"
+                aria-label="Ver detalle"
+              >
                 <mat-icon>visibility</mat-icon>
               </button>
             }
@@ -97,6 +101,10 @@
     mat-row
     *matRowDef="let row; columns: displayedColumns"
     [ngClass]="mostrarSkeleton ? '' : getRowClass(row)"
+    [class.table__fila--clicable]="filasClicables && !mostrarSkeleton"
+    [attr.tabindex]="filasClicables && !mostrarSkeleton ? 0 : null"
+    (click)="onFila(row)"
+    (keydown.enter)="onFila(row)"
   ></tr>
 </table>
 
