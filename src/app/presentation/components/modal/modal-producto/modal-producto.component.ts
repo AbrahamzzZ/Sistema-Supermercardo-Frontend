@@ -3,11 +3,15 @@ import { IProducto } from '../../../../core/interfaces/producto';
 import { ProductoService } from '../../../../core/services/producto.service';
 import { ProductoStockService } from '../../../../core/services/producto-stock.service';
 import { switchMap } from 'rxjs';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
 import { MaterialModule } from '../../../../shared/ui/material-module';
 import { DataTableComponent } from '../../../../shared/utility/components/data-table/data-table.component';
 import { TableColumn } from '../../../../shared/utility/components/data-table/table-column';
+
+export interface DatosModalProducto {
+  idSucursal: number;
+}
 
 @Component({
   selector: 'app-modal-producto',
@@ -20,6 +24,7 @@ export class ModalProductoComponent {
   private readonly productoService = inject(ProductoService);
   private readonly productoStockService = inject(ProductoStockService);
   private readonly dialogRef = inject(MatDialogRef<ModalProductoComponent>);
+  private readonly datos = inject(MAT_DIALOG_DATA) as DatosModalProducto;
   dataSource = new MatTableDataSource<IProducto>([]);
   columnas: TableColumn[] = [
     { key: 'id_Producto', label: 'ID', type: 'number' },
@@ -38,10 +43,11 @@ export class ModalProductoComponent {
     this.productoService
       .lista()
       .pipe(
-        // En microservicios el stock vive en Inventory: se completa con una sola consulta
+        // Completa el catálogo con el stock de la sucursal seleccionada.
         switchMap((resp: any) =>
           this.productoStockService.completarLista(
-            resp.data.filter((data: IProducto) => data.estado === false)
+            resp.data.filter((data: IProducto) => data.estado === false),
+            this.datos.idSucursal
           )
         )
       )

@@ -1,16 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, throwError } from 'rxjs';
-import { Arquitectura, environment } from '../../../../environments/environment';
+import { environment } from '../../../../environments/environment';
 import { IProducto } from '../interfaces/producto';
 import { IProductoStock } from '../interfaces/Dto/iproducto-stock';
 import { IErrorHttp } from '../interceptor/error.interceptor';
 import { ApiResponse } from '../setting/api/apiResponse';
-
-export const ARQUITECTURA_BACKEND = new InjectionToken<Arquitectura>('ARQUITECTURA_BACKEND', {
-  providedIn: 'root',
-  factory: () => environment.ARQUITECTURA
-});
 
 @Injectable({
   providedIn: 'root'
@@ -18,22 +13,21 @@ export const ARQUITECTURA_BACKEND = new InjectionToken<Arquitectura>('ARQUITECTU
 export class ProductoStockService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl: string = environment.API.inventory + 'ProductoStock';
-  private readonly stockEnInventory = inject(ARQUITECTURA_BACKEND) === 'microservicios';
 
-  obtener(idProducto: number) {
-    return this.http.get<ApiResponse<IProductoStock>>(`${this.apiUrl}/${idProducto}`);
+  obtener(idProducto: number, idSucursal: number) {
+    return this.lista(idSucursal).pipe(
+      map((resp) => resp.data?.find((stock) => stock.id_Producto === idProducto))
+    );
   }
 
-  lista() {
-    return this.http.get<ApiResponse<IProductoStock[]>>(this.apiUrl);
+  lista(idSucursal: number) {
+    return this.http.get<ApiResponse<IProductoStock[]>>(this.apiUrl, {
+      params: { idSucursal }
+    });
   }
 
-  completarLista(productos: IProducto[]): Observable<IProducto[]> {
-    if (!this.stockEnInventory) {
-      return of(productos.map((p) => this.conValores(p, p.stock, p.precio_Compra, p.precio_Venta)));
-    }
-
-    return this.lista().pipe(
+  completarLista(productos: IProducto[], idSucursal: number): Observable<IProducto[]> {
+    return this.lista(idSucursal).pipe(
       map((resp) => {
         const stocks = new Map((resp.data ?? []).map((s) => [s.id_Producto, s]));
         return productos.map((p) => {
@@ -44,20 +38,14 @@ export class ProductoStockService {
     );
   }
 
-  completar(producto: IProducto): Observable<IProducto> {
-    if (!this.stockEnInventory) {
-      return of(
-        this.conValores(producto, producto.stock, producto.precio_Compra, producto.precio_Venta)
-      );
-    }
-
-    return this.obtener(producto.id_Producto).pipe(
-      map((resp) =>
+  completar(producto: IProducto, idSucursal: number): Observable<IProducto> {
+    return this.obtener(producto.id_Producto, idSucursal).pipe(
+      map((stock) =>
         this.conValores(
           producto,
-          resp.data?.stock,
-          resp.data?.precio_Compra,
-          resp.data?.precio_Venta
+          stock?.stock,
+          stock?.precio_Compra,
+          stock?.precio_Venta
         )
       ),
       catchError((error: IErrorHttp) =>

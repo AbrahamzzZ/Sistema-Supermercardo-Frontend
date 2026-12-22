@@ -107,14 +107,21 @@ export class CompraInicioComponent implements OnInit, AfterViewInit {
   }
 
   abrirModalProductos() {
+    if (!this.sucursalSelecionada) {
+      this.mostrarMensaje('Debe seleccionar una sucursal antes de buscar productos.', 'error');
+      return;
+    }
+
+    const idSucursal = this.sucursalSelecionada.id_Sucursal;
     const dialogRef = this.dialog.open(ModalProductoComponent, {
-      width: '800px'
+      width: '800px',
+      data: { idSucursal }
     });
 
     dialogRef.afterClosed().subscribe((result: IProducto) => {
       if (!result) return;
 
-      this.servicioProductoStock.completar(result).subscribe({
+      this.servicioProductoStock.completar(result, idSucursal).subscribe({
         next: (producto) => {
           this.productoSeleccionado = producto;
           this.producto.precioCompra = Number(producto.precio_Compra) || 0;
