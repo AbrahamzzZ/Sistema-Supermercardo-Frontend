@@ -2,7 +2,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LoginService } from '../../../core/services/login.service';
+import { SesionService } from '../../../core/services/sesion.service';
 import { OfertaService } from '../../../core/services/oferta.service';
 import { ProductoService } from '../../../core/services/producto.service';
 import { InicioComponent } from './inicio.component';
@@ -32,10 +32,10 @@ describe('InicioComponent', () => {
         }
       },
       {
-        provide: LoginService,
+        provide: SesionService,
         useValue: {
           esAdministrador: vi.fn(() => true),
-          obtenerDatosToken: vi.fn(() => ({ unique_name: 'Ana', role: 'Administrador' }))
+          sesion: vi.fn(() => ({ nombre_Completo: 'Ana', rol: 'Administrador' }))
         }
       },
       { provide: Router, useValue: router }
