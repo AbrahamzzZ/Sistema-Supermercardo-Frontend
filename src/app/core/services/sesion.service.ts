@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { ISesion } from '../interfaces/Dto/sesion';
+import { ISesion } from '../setting/sesion/sesion';
 
 @Injectable({
   providedIn: 'root'

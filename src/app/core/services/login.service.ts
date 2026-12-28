@@ -7,7 +7,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ModalInactividadComponent } from '../../presentation/components/modal/modal-inactividad/modal-inactividad.component';
 import { ApiResponse } from '../setting/api/apiResponse';
-import { ISesion } from '../interfaces/Dto/sesion';
+import { ISesion } from '../setting/sesion/sesion';
 import { SesionService } from './sesion.service';
 import { OMITIR_LOADER } from '../interceptor/loader.interceptor';
 import { SESION_OPCIONAL } from '../interceptor/error.interceptor';
