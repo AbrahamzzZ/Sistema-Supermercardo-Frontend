@@ -3,7 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { MatSidenav } from '@angular/material/sidenav';
 import { IMenu } from '../../../../core/interfaces/menu';
 import { MaterialModule } from '../../../../shared/ui/material-module';
-import { LoginService } from '../../../../core/services/login.service';
+import { SesionService } from '../../../../core/services/sesion.service';
 import { MenuService } from '../../../../core/services/menu.service';
 import { SidnebarComponent } from '../../../../shared/utility/components/sidnebar/sidnebar.component';
 import { BreadcrumbComponent } from '../../../../shared/utility/components/breadcrumb/breadcrumb.component';
@@ -17,16 +17,16 @@ import { BreadcrumbComponent } from '../../../../shared/utility/components/bread
 })
 export class MainLayoutComponent implements OnInit {
   @ViewChild('sidenav') sidenav!: MatSidenav;
-  private readonly loginServicio = inject(LoginService);
+  private readonly sesionServicio = inject(SesionService);
   private readonly menuServicio = inject(MenuService);
   isCollapsed = true;
   menus: IMenu[] = [];
 
   ngOnInit() {
-    const datosToken = this.loginServicio.obtenerDatosToken();
+    const sesion = this.sesionServicio.sesion();
 
-    if (datosToken) {
-      const idUsuario = datosToken.nameid;
+    if (sesion) {
+      const idUsuario = sesion.id_Usuario;
 
       this.menuServicio.obtener(idUsuario).subscribe({
         next: (data) => {
