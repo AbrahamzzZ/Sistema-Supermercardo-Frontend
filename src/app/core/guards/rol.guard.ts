@@ -1,25 +1,11 @@
-import { inject, Injectable } from '@angular/core';
-import { CanMatch, Route, Router, UrlSegment } from '@angular/router';
-import { LoginService } from '../services/login.service';
-import { Observable } from 'rxjs';
+import { inject } from '@angular/core';
+import { CanMatchFn, Router } from '@angular/router';
+import { SesionService } from '../services/sesion.service';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class RolGuard implements CanMatch {
-  private readonly router = inject(Router);
-  private readonly authService = inject(LoginService);
+// La ruta debe empezar con alguno de los permisos del usuario; si no, vuelve al inicio.
+export const rolGuard: CanMatchFn = (_route, segments) => {
+  const url = '/' + segments.map((s) => s.path).join('/');
+  const permisos = inject(SesionService).permisos();
 
-  canMatch(route: Route, segments: UrlSegment[]): boolean | Observable<boolean> {
-    const permisos = this.authService.obtenerPermisosDesdeToken();
-    const url = '/' + segments.map((s) => s.path).join('/');
-
-    if (permisos.some((p) => url.startsWith(p))) {
-      //Verifica si la URL actual comienza con algun permiso
-      return true;
-    } else {
-      this.router.navigate(['/home']); // redirigir si no tiene permiso
-      return false;
-    }
-  }
-}
+  return permisos.some((p) => url.startsWith(p)) || inject(Router).createUrlTree(['/home']);
+};
