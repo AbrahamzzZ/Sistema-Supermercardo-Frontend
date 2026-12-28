@@ -1,14 +1,18 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable, NgZone } from '@angular/core';
 import { ILogin } from '../interfaces/Dto/login';
-import { Observable } from 'rxjs';
+import { firstValueFrom, Observable, tap, timeout } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { ITokenData } from '../setting/token/itoken-data';
-import { jwtDecode } from 'jwt-decode';
 import { NavigationStart, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ModalInactividadComponent } from '../../presentation/components/modal/modal-inactividad/modal-inactividad.component';
-import { CLAVES_STORAGE } from '../constants/storage.const';
+import { ApiResponse } from '../setting/api/apiResponse';
+import { ISesion } from '../interfaces/Dto/sesion';
+import { SesionService } from './sesion.service';
+import { OMITIR_LOADER } from '../interceptor/loader.interceptor';
+import { SESION_OPCIONAL } from '../interceptor/error.interceptor';
+
+const ESPERA_SESION_MS = 5000; // Al abrir la app no se bloquea más de esto esperando al backend
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +22,7 @@ export class LoginService {
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
   private readonly dialog = inject(MatDialog);
+  private readonly sesion = inject(SesionService);
   private readonly timeoutInMs: number = 10 * 60 * 1000; // 10 minutos
   private timeoutId: ReturnType<typeof setTimeout> | undefined;
   private inactivityDialogRef?: MatDialogRef<ModalInactividadComponent>;
@@ -34,58 +39,38 @@ export class LoginService {
     });
   }
 
-  login(credenciales: ILogin): Observable<unknown> {
-    return this.http.post(`${this.apiUrl}/login`, credenciales);
+  // El backend deja el token en una cookie HttpOnly y responde solo con los datos de la sesión
+  login(credenciales: ILogin): Observable<ApiResponse<ISesion>> {
+    return this.http.post<ApiResponse<ISesion>>(`${this.apiUrl}/login`, credenciales).pipe(
+      tap((respuesta) => {
+        if (respuesta?.isSuccess && respuesta.data) {
+          this.sesion.establecer(respuesta.data);
+        }
+      })
+    );
   }
 
-  guardarToken(token: string): void {
-    localStorage.setItem(CLAVES_STORAGE.token, token);
-  }
+  /** Al abrir o recargar la app: recupera la sesión desde la cookie (si sigue vigente). */
+  async cargarSesion(): Promise<void> {
+    try {
+      const respuesta = await firstValueFrom(
+        this.http
+          .get<ApiResponse<ISesion>>(`${this.apiUrl}/sesion`, {
+            context: new HttpContext().set(OMITIR_LOADER, true).set(SESION_OPCIONAL, true)
+          })
+          .pipe(timeout(ESPERA_SESION_MS))
+      );
 
-  obtenerToken(): string | null {
-    return localStorage.getItem(CLAVES_STORAGE.token);
-  }
-
-  eliminarToken(): void {
-    localStorage.removeItem(CLAVES_STORAGE.token);
-  }
-
-  obtenerDatosToken(): ITokenData | null {
-    const token = this.obtenerToken();
-    if (token) {
-      const decoded: any = jwtDecode(token);
-
-      const data: ITokenData = {
-        nameid: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'],
-        postal_code: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/postalcode'],
-        unique_name: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'],
-        email: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'],
-        role: decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'],
-        exp: decoded.exp,
-        iss: decoded.iss,
-        aud: decoded.aud
-      };
-
-      return data;
+      if (respuesta?.isSuccess && respuesta.data) {
+        this.sesion.establecer(respuesta.data);
+        this.iniciarMonitoreo();
+      } else {
+        this.sesion.limpiar();
+      }
+    } catch {
+      // Sin cookie, cookie expirada o backend caído: se entra como sin sesión
+      this.sesion.limpiar();
     }
-    return null;
-  }
-
-  esAdministrador(): boolean {
-    const rol = String(this.obtenerDatosToken()?.role ?? '')
-      .trim()
-      .toLowerCase();
-    return rol === '1' || rol === 'administrador';
-  }
-
-  obtenerPermisosDesdeToken(): string[] {
-    const token = localStorage.getItem(CLAVES_STORAGE.token);
-    if (!token) return [];
-
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    const permisos = payload['permiso'];
-
-    return Array.isArray(permisos) ? permisos : [permisos];
   }
 
   iniciarMonitoreo() {
@@ -174,30 +159,26 @@ export class LoginService {
   }
 
   private obtenerSesionValida(): boolean {
-    const token = this.obtenerToken();
-    if (!token) {
-      return false;
-    }
+    return this.sesion.estaActiva();
+  }
 
-    try {
-      const { exp } = jwtDecode<{ exp?: number }>(token);
-      return !exp || exp * 1000 > Date.now();
-    } catch {
-      return false;
-    }
+  private cerrarSesion(): void {
+    this.detenerMonitoreo();
+    this.sesion.limpiar();
+    this.http
+      .post(`${this.apiUrl}/logout`, {}, { context: new HttpContext().set(OMITIR_LOADER, true) })
+      .subscribe({ error: () => undefined });
   }
 
   logoutPorInactividad() {
-    this.detenerMonitoreo();
-    this.eliminarToken();
+    this.cerrarSesion();
     this.router.navigate(['/login'], {
       queryParams: { motivo: 'inactividad' }
     });
   }
 
   logout() {
-    this.detenerMonitoreo();
-    this.eliminarToken();
+    this.cerrarSesion();
     this.router.navigate(['/login'], {
       queryParams: { motivo: 'sesion' }
     });
