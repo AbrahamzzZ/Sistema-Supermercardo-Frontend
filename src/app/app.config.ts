@@ -1,16 +1,12 @@
-import { ApplicationConfig, provideAppInitializer } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import {
-  HTTP_INTERCEPTORS,
-  provideHttpClient,
-  withInterceptorsFromDi,
-  withXhr
-} from '@angular/common/http';
-import { AuthInterceptor } from './core/interceptor/auth.interceptor';
-import { ErrorInterceptor } from './core/interceptor/error.interceptor';
-import { LoaderInterceptor } from './core/interceptor/loader.interceptor';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
+import { credencialesInterceptor } from './core/interceptor/credenciales.interceptor';
+import { errorInterceptor } from './core/interceptor/error.interceptor';
+import { loaderInterceptor } from './core/interceptor/loader.interceptor';
+import { LoginService } from './core/services/login.service';
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 import { environment as ENV } from '../../environments/environment';
 import { MatPaginatorIntl } from '@angular/material/paginator';
@@ -37,28 +33,17 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideAnimationsAsync(),
-    provideHttpClient(withXhr(), withInterceptorsFromDi()),
-
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: LoaderInterceptor,
-      multi: true
-    },
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: AuthInterceptor,
-      multi: true
-    },
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: ErrorInterceptor,
-      multi: true
-    },
+    provideHttpClient(
+      withXhr(),
+      withInterceptors([loaderInterceptor, credencialesInterceptor, errorInterceptor])
+    ),
     {
       provide: MatPaginatorIntl,
       useClass: PaginadorEspanol
     },
 
+    // Recupera la sesión desde la cookie HttpOnly antes de que los guards decidan la primera ruta
+    provideAppInitializer(() => inject(LoginService).cargarSesion()),
     provideAppInitializer(loadGoogleMaps)
   ]
 };

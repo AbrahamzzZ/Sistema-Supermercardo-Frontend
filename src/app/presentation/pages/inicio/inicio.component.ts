@@ -6,7 +6,7 @@ import { IProductoCategoria } from '../../../core/interfaces/Dto/iproducto-categ
 import { INegocio } from '../../../core/interfaces/negocio';
 import { OfertaService } from '../../../core/services/oferta.service';
 import { ProductoService } from '../../../core/services/producto.service';
-import { LoginService } from '../../../core/services/login.service';
+import { SesionService } from '../../../core/services/sesion.service';
 import { FormatoFechaPipe } from '../../../shared/pipes/formato-fecha.pipe';
 import { MaterialModule } from '../../../shared/ui/material-module';
 import { CabeceraNegocioComponent } from '../negocio-inicio/cabecera-negocio/cabecera-negocio.component';
@@ -40,12 +40,12 @@ export class InicioComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
   private readonly ofertaServicio = inject(OfertaService);
   private readonly productoServicio = inject(ProductoService);
-  private readonly loginServicio = inject(LoginService);
+  private readonly sesionServicio = inject(SesionService);
   private readonly router = inject(Router);
 
-  protected readonly esAdministrador = this.loginServicio.esAdministrador();
-  protected readonly nombreUsuario = this.loginServicio.obtenerDatosToken()?.unique_name ?? '';
-  protected readonly rolUsuario = this.loginServicio.obtenerDatosToken()?.role ?? '';
+  protected readonly esAdministrador = this.sesionServicio.esAdministrador();
+  protected readonly nombreUsuario = this.sesionServicio.sesion()?.nombre_Completo ?? '';
+  protected readonly rolUsuario = this.sesionServicio.sesion()?.rol ?? '';
   protected readonly estadisticasPermitidas: ClaveEstadistica[] | null = this.esAdministrador
     ? null
     : ['comprados', 'vendidos'];

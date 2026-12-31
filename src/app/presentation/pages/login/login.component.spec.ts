@@ -10,17 +10,14 @@ describe('LoginComponent', () => {
   let fixture: Awaited<ReturnType<typeof createPageFixture<LoginComponent>>>;
   let loginService: {
     login: ReturnType<typeof vi.fn>;
-    guardarToken: ReturnType<typeof vi.fn>;
     iniciarMonitoreo: ReturnType<typeof vi.fn>;
   };
   let router: { navigate: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
-    localStorage.clear();
     sessionStorage.clear();
     loginService = {
-      login: vi.fn(() => of({ data: { token: 'token-123' } })),
-      guardarToken: vi.fn(),
+      login: vi.fn(() => of({ isSuccess: true, data: { id_Usuario: 1, nombre_Completo: 'Ana' } })),
       iniciarMonitoreo: vi.fn()
     };
     router = { navigate: vi.fn().mockResolvedValue(true) };
@@ -52,8 +49,16 @@ describe('LoginComponent', () => {
       correo_Electronico: 'ana@example.com',
       clave: 'Clave123!'
     });
-    expect(loginService.guardarToken).toHaveBeenCalledWith('token-123');
     expect(loginService.iniciarMonitoreo).toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/home']);
+  });
+
+  it('does not keep the token in localStorage', () => {
+    const component = fixture.componentInstance;
+    component.loginForm.setValue({ correoElectronico: 'ana@example.com', clave: 'Clave123!' });
+
+    component.login();
+
+    expect(localStorage.length).toBe(0);
   });
 });

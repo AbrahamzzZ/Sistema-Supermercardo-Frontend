@@ -1,34 +1,9 @@
 import { Routes } from '@angular/router';
-import { InicioComponent } from './presentation/pages/inicio/inicio.component';
-import { UsuarioInicioComponent } from './presentation/pages/usuario-inicio/usuario-inicio.component';
-import { ClienteInicioComponent } from './presentation/pages/cliente-inicio/cliente-inicio.component';
-import { PaginaNoEncontradaComponent } from './presentation/pages/pagina-no-encontrada/pagina-no-encontrada.component';
-import { TransportistaInicioComponent } from './presentation/pages/transportista-inicio/transportista-inicio.component';
-import { ProveedorInicioComponent } from './presentation/pages/proveedor-inicio/proveedor-inicio.component';
-import { ProductoInicioComponent } from './presentation/pages/producto-inicio/producto-inicio.component';
-import { FormularioProductoComponent } from './presentation/pages/producto-inicio/formulario-producto/formulario-producto.component';
-import { FormularioClienteComponent } from './presentation/pages/cliente-inicio/formulario-cliente/formulario-cliente.component';
-import { FormularioUsuarioComponent } from './presentation/pages/usuario-inicio/formulario-usuario/formulario-usuario.component';
-import { FormularioTransportistaComponent } from './presentation/pages/transportista-inicio/formulario-transportista/formulario-transportista.component';
-import { FormularioProveedorComponent } from './presentation/pages/proveedor-inicio/formulario-proveedor/formulario-proveedor.component';
 import { FormularioIncompleto } from './core/guards/formulario-incompleto.guard';
-import { OfertaInicioComponent } from './presentation/pages/oferta-inicio/oferta-inicio.component';
-import { FormularioOfertaComponent } from './presentation/pages/oferta-inicio/formulario-oferta/formulario-oferta.component';
 import { LoginLayoutComponent } from './presentation/components/layouts/login-layout/login-layout.component';
-import { LoginComponent } from './presentation/pages/login/login.component';
 import { MainLayoutComponent } from './presentation/components/layouts/main-layout/main-layout.component';
-import { Autenticacion } from './core/guards/autenticacion.guard';
-import { RolGuard } from './core/guards/rol.guard';
-import { CategoriaInicioComponent } from './presentation/pages/categoria-inicio/categoria-inicio.component';
-import { FormularioCategoriaComponent } from './presentation/pages/categoria-inicio/formulario-categoria/formulario-categoria.component';
-import { CompraInicioComponent } from './presentation/pages/compra-inicio/compra-inicio.component';
-import { VentaInicioComponent } from './presentation/pages/venta-inicio/venta-inicio.component';
-import { DetalleCompraComponent } from './presentation/pages/compra-inicio/detalle-compra/detalle-compra.component';
-import { DetalleVentaComponent } from './presentation/pages/venta-inicio/detalle-venta/detalle-venta.component';
-import { SucursalInicioComponent } from './presentation/pages/sucursal-inicio/sucursal-inicio.component';
-import { FormularioSucursalComponent } from './presentation/pages/sucursal-inicio/formulario-sucursal/formulario-sucursal.component';
-import { LogInicioComponent } from './presentation/pages/log-inicio/log-inicio.component';
-import { MapaSucursalComponent } from './presentation/pages/sucursal-inicio/mapa-sucursal/mapa-sucursal.component';
+import { autenticacionGuard } from './core/guards/autenticacion.guard';
+import { rolGuard } from './core/guards/rol.guard';
 
 export const routes: Routes = [
   {
@@ -36,237 +11,335 @@ export const routes: Routes = [
     component: LoginLayoutComponent,
     children: [
       { path: '', redirectTo: 'login', pathMatch: 'full' },
-      { path: 'login', component: LoginComponent, title: 'Iniciar Sesión' }
+      {
+        path: 'login',
+        loadComponent: () =>
+          import('./presentation/pages/login/login.component').then((m) => m.LoginComponent),
+        title: 'Iniciar Sesión'
+      }
     ]
   },
   {
     path: '',
     component: MainLayoutComponent,
     children: [
-      { path: 'home', component: InicioComponent, canActivate: [Autenticacion], title: 'Inicio' },
+      {
+        path: 'home',
+        loadComponent: () =>
+          import('./presentation/pages/inicio/inicio.component').then((m) => m.InicioComponent),
+        canActivate: [autenticacionGuard],
+        title: 'Inicio'
+      },
 
       //Modulo Usuario
       {
         path: 'usuario',
-        component: UsuarioInicioComponent,
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/usuario-inicio/usuario-inicio.component').then(
+            (m) => m.UsuarioInicioComponent
+          ),
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         title: 'Usuarios'
       },
       {
         path: 'usuario/registro',
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioUsuarioComponent,
+        loadComponent: () =>
+          import('./presentation/pages/usuario-inicio/formulario-usuario/formulario-usuario.component').then(
+            (m) => m.FormularioUsuarioComponent
+          ),
         title: 'Registro de Usuarios'
       },
       {
         path: 'usuario/editar/:id',
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioUsuarioComponent,
+        loadComponent: () =>
+          import('./presentation/pages/usuario-inicio/formulario-usuario/formulario-usuario.component').then(
+            (m) => m.FormularioUsuarioComponent
+          ),
         title: 'Editar Usuario'
       },
 
       //Modulo Cliente
       {
         path: 'cliente',
-        component: ClienteInicioComponent,
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/cliente-inicio/cliente-inicio.component').then(
+            (m) => m.ClienteInicioComponent
+          ),
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         title: 'Clientes'
       },
       {
         path: 'cliente/registro',
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioClienteComponent,
+        loadComponent: () =>
+          import('./presentation/pages/cliente-inicio/formulario-cliente/formulario-cliente.component').then(
+            (m) => m.FormularioClienteComponent
+          ),
         title: 'Registro de Clientes'
       },
       {
         path: 'cliente/editar/:id',
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioClienteComponent,
+        loadComponent: () =>
+          import('./presentation/pages/cliente-inicio/formulario-cliente/formulario-cliente.component').then(
+            (m) => m.FormularioClienteComponent
+          ),
         title: 'Editar Cliente'
       },
 
       //Modulo Transportista
       {
         path: 'transportista',
-        component: TransportistaInicioComponent,
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/transportista-inicio/transportista-inicio.component').then(
+            (m) => m.TransportistaInicioComponent
+          ),
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         title: 'Transportistas'
       },
       {
         path: 'transportista/registro',
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioTransportistaComponent,
+        loadComponent: () =>
+          import('./presentation/pages/transportista-inicio/formulario-transportista/formulario-transportista.component').then(
+            (m) => m.FormularioTransportistaComponent
+          ),
         title: 'Registro de Transportistas'
       },
       {
         path: 'transportista/editar/:id',
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioTransportistaComponent,
+        loadComponent: () =>
+          import('./presentation/pages/transportista-inicio/formulario-transportista/formulario-transportista.component').then(
+            (m) => m.FormularioTransportistaComponent
+          ),
         title: 'Editar Transportista'
       },
 
       //Modulo Proveedor
       {
         path: 'proveedor',
-        component: ProveedorInicioComponent,
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/proveedor-inicio/proveedor-inicio.component').then(
+            (m) => m.ProveedorInicioComponent
+          ),
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         title: 'Proveedor'
       },
       {
         path: 'proveedor/registro',
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioProveedorComponent,
+        loadComponent: () =>
+          import('./presentation/pages/proveedor-inicio/formulario-proveedor/formulario-proveedor.component').then(
+            (m) => m.FormularioProveedorComponent
+          ),
         title: 'Registro de Proveedores'
       },
       {
         path: 'proveedor/editar/:id',
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioProveedorComponent,
+        loadComponent: () =>
+          import('./presentation/pages/proveedor-inicio/formulario-proveedor/formulario-proveedor.component').then(
+            (m) => m.FormularioProveedorComponent
+          ),
         title: 'Editar Proveedor'
       },
 
       //Modulo Categoría
       {
         path: 'categoria',
-        component: CategoriaInicioComponent,
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/categoria-inicio/categoria-inicio.component').then(
+            (m) => m.CategoriaInicioComponent
+          ),
+        canActivate: [autenticacionGuard],
         title: 'Categoria'
       },
       {
         path: 'categoria/registro',
-        canActivate: [Autenticacion],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioCategoriaComponent,
+        loadComponent: () =>
+          import('./presentation/pages/categoria-inicio/formulario-categoria/formulario-categoria.component').then(
+            (m) => m.FormularioCategoriaComponent
+          ),
         title: 'Registro de Categorías'
       },
       {
         path: 'categoria/editar/:id',
-        canActivate: [Autenticacion],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioCategoriaComponent,
+        loadComponent: () =>
+          import('./presentation/pages/categoria-inicio/formulario-categoria/formulario-categoria.component').then(
+            (m) => m.FormularioCategoriaComponent
+          ),
         title: 'Editar Categoría'
       },
 
       //Modulo Producto
       {
         path: 'producto',
-        component: ProductoInicioComponent,
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/producto-inicio/producto-inicio.component').then(
+            (m) => m.ProductoInicioComponent
+          ),
+        canActivate: [autenticacionGuard],
         title: 'Producto'
       },
       {
         path: 'producto/registro',
-        canActivate: [Autenticacion],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioProductoComponent,
+        loadComponent: () =>
+          import('./presentation/pages/producto-inicio/formulario-producto/formulario-producto.component').then(
+            (m) => m.FormularioProductoComponent
+          ),
         title: 'Registro de Productos'
       },
       {
         path: 'producto/editar/:id',
-        canActivate: [Autenticacion],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioProductoComponent,
+        loadComponent: () =>
+          import('./presentation/pages/producto-inicio/formulario-producto/formulario-producto.component').then(
+            (m) => m.FormularioProductoComponent
+          ),
         title: 'Editar Producto'
       },
 
       //Modulo Oferta
       {
         path: 'oferta',
-        component: OfertaInicioComponent,
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/oferta-inicio/oferta-inicio.component').then(
+            (m) => m.OfertaInicioComponent
+          ),
+        canActivate: [autenticacionGuard],
         title: 'Oferta'
       },
       {
         path: 'oferta/registro',
-        canActivate: [Autenticacion],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioOfertaComponent,
+        loadComponent: () =>
+          import('./presentation/pages/oferta-inicio/formulario-oferta/formulario-oferta.component').then(
+            (m) => m.FormularioOfertaComponent
+          ),
         title: 'Registro de Ofertas'
       },
       {
         path: 'oferta/editar/:id',
-        canActivate: [Autenticacion],
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
-        component: FormularioOfertaComponent,
+        loadComponent: () =>
+          import('./presentation/pages/oferta-inicio/formulario-oferta/formulario-oferta.component').then(
+            (m) => m.FormularioOfertaComponent
+          ),
         title: 'Editar Oferta'
       },
 
       //Modulo Compra
       {
         path: 'compra',
-        component: CompraInicioComponent,
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/compra-inicio/compra-inicio.component').then(
+            (m) => m.CompraInicioComponent
+          ),
+        canActivate: [autenticacionGuard],
         title: 'Registrar Compras'
       },
       {
         path: 'compra/detalle-compra',
-        canActivate: [Autenticacion],
-        component: DetalleCompraComponent,
+        canActivate: [autenticacionGuard],
+        loadComponent: () =>
+          import('./presentation/pages/compra-inicio/detalle-compra/detalle-compra.component').then(
+            (m) => m.DetalleCompraComponent
+          ),
         title: 'Ver el detalle de la compra'
       },
 
       //Modulo Venta
       {
         path: 'venta',
-        component: VentaInicioComponent,
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/venta-inicio/venta-inicio.component').then(
+            (m) => m.VentaInicioComponent
+          ),
+        canActivate: [autenticacionGuard],
         title: 'Registrar Ventas'
       },
       {
         path: 'venta/detalle-venta',
-        canActivate: [Autenticacion],
-        component: DetalleVentaComponent,
+        canActivate: [autenticacionGuard],
+        loadComponent: () =>
+          import('./presentation/pages/venta-inicio/detalle-venta/detalle-venta.component').then(
+            (m) => m.DetalleVentaComponent
+          ),
         title: 'Ver el detalle de la venta'
       },
 
       //Modulo Sucursal
       {
         path: 'sucursal',
-        component: SucursalInicioComponent,
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/sucursal-inicio/sucursal-inicio.component').then(
+            (m) => m.SucursalInicioComponent
+          ),
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         title: 'Sucursales nacionales'
       },
       {
         path: 'sucursal/registro',
-        canMatch: [RolGuard],
-        component: FormularioSucursalComponent,
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        loadComponent: () =>
+          import('./presentation/pages/sucursal-inicio/formulario-sucursal/formulario-sucursal.component').then(
+            (m) => m.FormularioSucursalComponent
+          ),
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
         title: 'Registar Sucursal'
       },
       {
         path: 'sucursal/editar/:id',
-        canMatch: [RolGuard],
-        component: FormularioSucursalComponent,
-        canActivate: [Autenticacion],
+        canMatch: [rolGuard],
+        loadComponent: () =>
+          import('./presentation/pages/sucursal-inicio/formulario-sucursal/formulario-sucursal.component').then(
+            (m) => m.FormularioSucursalComponent
+          ),
+        canActivate: [autenticacionGuard],
         canDeactivate: [FormularioIncompleto],
         title: 'Editar Sucursal'
       },
       {
         path: 'sucursal/mapa',
-        component: MapaSucursalComponent,
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/sucursal-inicio/mapa-sucursal/mapa-sucursal.component').then(
+            (m) => m.MapaSucursalComponent
+          ),
+        canActivate: [autenticacionGuard],
         title: 'Mapa de sucursales'
       },
 
@@ -277,12 +350,22 @@ export const routes: Routes = [
       //Modulo Log
       {
         path: 'log',
-        component: LogInicioComponent,
-        canMatch: [RolGuard],
-        canActivate: [Autenticacion],
+        loadComponent: () =>
+          import('./presentation/pages/log-inicio/log-inicio.component').then(
+            (m) => m.LogInicioComponent
+          ),
+        canMatch: [rolGuard],
+        canActivate: [autenticacionGuard],
         title: 'Log'
       }
     ]
   },
-  { path: '**', component: PaginaNoEncontradaComponent, title: 'Página no encontrada' }
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./presentation/pages/pagina-no-encontrada/pagina-no-encontrada.component').then(
+        (m) => m.PaginaNoEncontradaComponent
+      ),
+    title: 'Página no encontrada'
+  }
 ];

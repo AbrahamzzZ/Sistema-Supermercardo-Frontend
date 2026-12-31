@@ -1,23 +1,7 @@
-import { inject, Injectable } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
-import { LoginService } from '../services/login.service';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { SesionService } from '../services/sesion.service';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class Autenticacion implements CanActivate {
-  private readonly loginService = inject(LoginService);
-  private readonly router = inject(Router);
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  canActivate(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): boolean {
-    const token = this.loginService.obtenerToken();
-
-    if (token) {
-      return true;
-    } else {
-      this.router.navigate(['/login']);
-      return false;
-    }
-  }
-}
+// Deja entrar solo con una sesión vigente; si no, redirige al login.
+export const autenticacionGuard: CanActivateFn = () =>
+  inject(SesionService).estaActiva() || inject(Router).createUrlTree(['/login']);

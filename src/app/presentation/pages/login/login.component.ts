@@ -6,6 +6,7 @@ import { ILogin } from '../../../core/interfaces/Dto/login';
 import { LoginService } from '../../../core/services/login.service';
 import { MaterialModule } from '../../../shared/ui/material-module';
 import { CLAVES_STORAGE } from '../../../core/constants/storage.const';
+import { SesionService } from '../../../core/services/sesion.service';
 
 @Component({
   selector: 'app-login',
@@ -17,6 +18,7 @@ import { CLAVES_STORAGE } from '../../../core/constants/storage.const';
 export class LoginComponent implements OnInit {
   public hide = true;
   private readonly loginServicio = inject(LoginService);
+  private readonly sesionServicio = inject(SesionService);
   public loginForm!: FormGroup;
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
@@ -28,11 +30,11 @@ export class LoginComponent implements OnInit {
       clave: new FormControl('', [Validators.required])
     });
 
-    const tieneToken = localStorage.getItem(CLAVES_STORAGE.token);
+    const tieneSesion = this.sesionServicio.estaActiva();
     const yaShownMessage = sessionStorage.getItem(CLAVES_STORAGE.mensajeLogoutMostrado);
 
     this.route.queryParams.subscribe((params) => {
-      if (params['motivo'] && !tieneToken && !yaShownMessage) {
+      if (params['motivo'] && !tieneSesion && !yaShownMessage) {
         if (params['motivo'] === 'inactividad') {
           this.mostrarMensaje('La sesión fue cerrada por inactividad', 'inactivity');
         } else if (params['motivo'] === 'sesion') {
@@ -58,10 +60,8 @@ export class LoginComponent implements OnInit {
         clave: this.loginForm.get('clave')?.value
       };
       this.loginServicio.login(credenciales).subscribe({
-        next: (response: any) => {
-          this.loginServicio.guardarToken(response.data.token);
-
-          if (response) {
+        next: (response) => {
+          if (response?.isSuccess) {
             sessionStorage.removeItem(CLAVES_STORAGE.mensajeLogoutMostrado);
             this.loginServicio.iniciarMonitoreo();
             this.mostrarMensaje('Inicio de sesión exitoso', 'success');
